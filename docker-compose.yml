@@ -1,0 +1,41 @@
+services:
+  app:
+    build: .
+    image: rdg-portail:latest
+    container_name: rdg-portail-app
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PORT: "7800"
+      OLLAMA_URL: "http://ollama-hermes:11434"
+      EMBED_MODEL: "nomic-embed-text"
+      CHAT_MODEL: "qwen2.5:14b"
+      CHAT_OLLAMA_URL: "http://172.19.0.1:11439"
+      USE_LOCAL_TEXT: "true"
+      GEMINI_TEXT_MODEL: "gemini-2.5-flash"
+      GEMINI_LIVE_MODEL: "gemini-2.5-flash-native-audio-latest"
+      DATA_DIR: "/app/data"
+    volumes:
+      - ./data:/app/data
+      - ./dkim:/app/dkim:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:7800/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    networks:
+      - internal
+      - ai
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.rdgportail.entrypoints=websecure"
+      - "traefik.http.routers.rdgportail.rule=Host(`rivedegier.mbbssarl.ch`)"
+      - "traefik.http.routers.rdgportail.tls.certresolver=letsencrypt"
+      - "traefik.http.services.rdgportail.loadbalancer.server.port=7800"
+
+networks:
+  internal:
+  ai:
+    external: true
+    name: ai-stack_ai-network

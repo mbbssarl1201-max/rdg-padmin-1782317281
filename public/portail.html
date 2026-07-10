@@ -1,0 +1,4847 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rive-de-Gier · Portail Citoyen</title>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://esm.sh/three@0.160.0",
+          "three/addons/": "https://esm.sh/three@0.160.0/examples/jsm/"
+        }
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,500;1,600&family=Outfit:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Accessibilité (RGAA/WCAG AA) : focus visible au clavier + respect du mouvement réduit */
+      a:focus-visible,
+      button:focus-visible,
+      select:focus-visible,
+      input:focus-visible,
+      [tabindex]:focus-visible {
+        outline: 3px solid #e3c989;
+        outline-offset: 2px;
+        border-radius: 4px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.001ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.001ms !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      :root {
+        --ink: #0c0e13;
+        --ink2: #13161e;
+        --panel: #171a23;
+        --gold: #c8a657;
+        --gold-soft: #dcc285;
+        --gold-deep: #9c7e34;
+        --cream: #f1ead9;
+        --muted: #9aa0ad;
+        --line: rgba(200, 166, 87, 0.22);
+        --serif: "Cormorant Garamond", Georgia, serif;
+        --sans: "Outfit", system-ui, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        /* La mairie de Rive-de-Gier en arrière-plan de la page (voilée pour la lisibilité) */
+        background:
+          linear-gradient(
+            180deg,
+            rgba(8, 9, 12, 0.78) 0%,
+            rgba(8, 9, 12, 0.55) 45%,
+            rgba(8, 9, 12, 0.88) 100%
+          ),
+          var(--ink) url("/lea-mairie.jpg") center 38% / cover no-repeat fixed;
+        color: var(--cream);
+        font-family: var(--sans);
+        font-weight: 300;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+      ::selection {
+        background: var(--gold);
+        color: var(--ink);
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      /* grain + glow atmosphere */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 1;
+        opacity: 0.05;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      }
+
+      /* HEADER */
+      header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        padding: 16px 34px;
+        background: linear-gradient(
+          to bottom,
+          rgba(12, 14, 19, 0.92),
+          rgba(12, 14, 19, 0.55)
+        );
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .crest {
+        width: 38px;
+        height: 44px;
+        flex: none;
+      }
+      .brand b {
+        font-family: var(--serif);
+        font-weight: 600;
+        font-size: 19px;
+        letter-spacing: 0.3px;
+        line-height: 1;
+        color: var(--cream);
+      }
+      .brand span {
+        display: block;
+        font-size: 9.5px;
+        letter-spacing: 0.34em;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-top: 3px;
+      }
+      nav {
+        display: flex;
+        gap: 24px;
+        margin-left: 18px;
+      }
+      nav a {
+        cursor: pointer;
+        font-size: 13.5px;
+        color: #c9ccd4;
+        letter-spacing: 0.01em;
+        position: relative;
+        padding: 4px 0;
+        transition: color 0.25s;
+      }
+      nav a:hover,
+      nav a.on {
+        color: var(--gold-soft);
+      }
+      nav a.on::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -2px;
+        height: 1px;
+        background: var(--gold);
+      }
+      .htools {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .langsel {
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--cream);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 7px 12px;
+        font: inherit;
+        font-size: 12.5px;
+        cursor: pointer;
+        outline: none;
+        max-width: 150px;
+      }
+      .langsel:focus {
+        border-color: var(--gold);
+      }
+      .langsel option {
+        background: var(--ink2);
+        color: var(--cream);
+      }
+      .langs {
+        display: flex;
+        gap: 2px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 3px;
+      }
+      .langs button {
+        background: none;
+        border: 0;
+        color: #aeb2bb;
+        font: inherit;
+        font-size: 12px;
+        padding: 4px 10px;
+        border-radius: 16px;
+        cursor: pointer;
+      }
+      .langs button.on {
+        background: var(--gold);
+        color: var(--ink);
+        font-weight: 500;
+      }
+      .cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: linear-gradient(135deg, var(--gold-soft), var(--gold-deep));
+        color: #1a1408;
+        font-weight: 500;
+        font-size: 13.5px;
+        padding: 10px 18px;
+        border-radius: 24px;
+        cursor: pointer;
+        box-shadow: 0 6px 22px rgba(200, 166, 87, 0.25);
+        transition: transform 0.2s;
+      }
+      .cta:hover {
+        transform: translateY(-1px);
+      }
+
+      /* HERO */
+      .hero {
+        position: relative;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 120px 24px 60px;
+        z-index: 2;
+      }
+      .hero::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background:
+          radial-gradient(
+            900px 520px at 50% 32%,
+            rgba(200, 166, 87, 0.12),
+            transparent 60%
+          ),
+          radial-gradient(
+            1200px 700px at 50% 120%,
+            rgba(60, 70, 100, 0.18),
+            transparent 60%
+          );
+      }
+      .crest-big {
+        width: 96px;
+        height: 112px;
+        margin-bottom: 26px;
+        filter: drop-shadow(0 6px 24px rgba(200, 166, 87, 0.25));
+        opacity: 0;
+        animation: rise 0.9s 0.1s forwards;
+      }
+      .kicker {
+        font-size: 11px;
+        letter-spacing: 0.4em;
+        text-transform: uppercase;
+        color: var(--gold);
+        opacity: 0;
+        animation: rise 0.9s 0.25s forwards;
+      }
+      h1 {
+        font-family: var(--serif);
+        font-weight: 600;
+        font-style: italic;
+        font-size: clamp(46px, 9vw, 108px);
+        line-height: 0.98;
+        letter-spacing: -0.5px;
+        margin: 14px 0 8px;
+        background: linear-gradient(180deg, #fdf8ec, #d8c79a);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        opacity: 0;
+        animation: rise 1s 0.35s forwards;
+      }
+      .addr {
+        font-family: var(--serif);
+        font-style: italic;
+        font-size: clamp(16px, 2.4vw, 22px);
+        color: var(--gold-soft);
+        opacity: 0;
+        animation: rise 1s 0.5s forwards;
+      }
+      .divider {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 30px 0;
+        opacity: 0;
+        animation: rise 1s 0.6s forwards;
+      }
+      .divider i {
+        display: block;
+        width: 90px;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, var(--gold));
+      }
+      .divider i:last-child {
+        background: linear-gradient(90deg, var(--gold), transparent);
+      }
+      .divider b {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--gold);
+      }
+      .lead {
+        font-family: var(--serif);
+        font-style: italic;
+        font-size: clamp(19px, 2.8vw, 27px);
+        max-width: 640px;
+        color: #e8e2d2;
+        line-height: 1.45;
+        opacity: 0;
+        animation: rise 1s 0.7s forwards;
+      }
+
+      .orb {
+        margin-top: 34px;
+        display: inline-flex;
+        align-items: center;
+        gap: 14px;
+        padding: 10px 26px 10px 10px;
+        border-radius: 60px;
+        cursor: pointer;
+        background: linear-gradient(
+          135deg,
+          rgba(220, 194, 133, 0.95),
+          rgba(156, 126, 52, 0.92)
+        );
+        box-shadow:
+          0 0 0 1px rgba(255, 240, 200, 0.3),
+          0 18px 50px rgba(200, 166, 87, 0.3);
+        opacity: 0;
+        animation: rise 1s 0.85s forwards;
+        transition: transform 0.2s;
+      }
+      .orb:hover {
+        transform: translateY(-2px);
+      }
+      .orb .av {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        overflow: hidden;
+        position: relative;
+        box-shadow: 0 0 0 2px rgba(255, 245, 220, 0.6);
+      }
+      .orb .av img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .orb .av::after {
+        content: "";
+        position: absolute;
+        inset: -5px;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 245, 220, 0.5);
+        animation: pulse 2s infinite;
+      }
+      .orb .t b {
+        display: block;
+        font-size: 16px;
+        color: #1c1608;
+        font-weight: 600;
+        font-family: var(--sans);
+      }
+      .orb .t span {
+        font-size: 12px;
+        color: #3d3110;
+      }
+      .phone {
+        margin-top: 18px;
+        font-size: 13px;
+        color: var(--muted);
+        opacity: 0;
+        animation: rise 1s 1s forwards;
+      }
+      .phone b {
+        color: var(--gold-soft);
+        font-weight: 400;
+      }
+
+      .stats {
+        display: flex;
+        gap: 14px;
+        margin-top: 34px;
+        flex-wrap: wrap;
+        justify-content: center;
+        opacity: 0;
+        animation: rise 1s 1.1s forwards;
+      }
+      .stat {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.025);
+        border-radius: 40px;
+        padding: 9px 18px;
+        font-size: 13px;
+        color: #d7d2c4;
+      }
+      .stat svg {
+        width: 15px;
+        height: 15px;
+        color: var(--gold);
+      }
+      .scroll {
+        margin-top: 54px;
+        font-size: 10px;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: var(--muted);
+        opacity: 0;
+        animation:
+          rise 1s 1.25s forwards,
+          bob 2.4s 1.6s infinite;
+      }
+
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(24px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      @keyframes pulse {
+        0% {
+          box-shadow: 0 0 0 0 rgba(255, 245, 220, 0.5);
+        }
+        70% {
+          box-shadow: 0 0 0 16px rgba(255, 245, 220, 0);
+        }
+        100% {
+          box-shadow: 0 0 0 0 rgba(255, 245, 220, 0);
+        }
+      }
+      @keyframes bob {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(7px);
+        }
+      }
+
+      /* SECTIONS */
+      .rubriques {
+        position: relative;
+        z-index: 2;
+        padding: 90px 34px 100px;
+        max-width: 1160px;
+        margin: 0 auto;
+      }
+      .sec-head {
+        text-align: center;
+        margin-bottom: 48px;
+      }
+      .sec-head .k {
+        font-size: 11px;
+        letter-spacing: 0.34em;
+        text-transform: uppercase;
+        color: var(--gold);
+      }
+      .sec-head h2 {
+        font-family: var(--serif);
+        font-style: italic;
+        font-weight: 600;
+        font-size: clamp(30px, 5vw, 48px);
+        color: var(--cream);
+        margin-top: 6px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+      }
+      .card {
+        position: relative;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 26px 24px;
+        background: linear-gradient(
+          160deg,
+          rgba(23, 26, 35, 0.9),
+          rgba(15, 17, 23, 0.9)
+        );
+        overflow: hidden;
+        transition:
+          transform 0.3s,
+          border-color 0.3s;
+        cursor: pointer;
+      }
+      .card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          400px 200px at 80% -10%,
+          rgba(200, 166, 87, 0.12),
+          transparent 60%
+        );
+        opacity: 0;
+        transition: opacity 0.35s;
+      }
+      .card:hover {
+        transform: translateY(-6px);
+        border-color: rgba(200, 166, 87, 0.5);
+      }
+      .card:hover::before {
+        opacity: 1;
+      }
+      .card .ic {
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(200, 166, 87, 0.1);
+        border: 1px solid var(--line);
+        margin-bottom: 16px;
+      }
+      .card .ic svg {
+        width: 23px;
+        height: 23px;
+        color: var(--gold-soft);
+      }
+      .card h3 {
+        font-family: var(--serif);
+        font-weight: 600;
+        font-size: 23px;
+        color: var(--cream);
+      }
+      .card p {
+        margin-top: 8px;
+        font-size: 13.5px;
+        line-height: 1.55;
+        color: var(--muted);
+      }
+      .card .tag {
+        position: absolute;
+        top: 18px;
+        right: 18px;
+        font-size: 9px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--gold);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 3px 9px;
+      }
+      .card .go {
+        margin-top: 16px;
+        font-size: 12.5px;
+        color: var(--gold-soft);
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+      }
+
+      footer {
+        position: relative;
+        z-index: 2;
+        border-top: 1px solid var(--line);
+        padding: 34px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      footer .fb {
+        font-family: var(--serif);
+        font-style: italic;
+        font-size: 17px;
+        color: var(--gold-soft);
+        margin-bottom: 8px;
+      }
+
+      /* CHAT — WIDGET FLOTTANT appel vidéo (façon WhatsApp) */
+      .chatwrap {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        z-index: 200;
+        width: 340px;
+        height: 500px;
+        max-width: calc(100vw - 32px);
+        max-height: calc(100vh - 48px);
+        display: none;
+      }
+      .chatwrap.open {
+        display: block;
+        animation: rise 0.4s ease;
+      }
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(20px) scale(0.96);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      .chatbox {
+        width: 100%;
+        height: 100%;
+        border: 0;
+        border-radius: 26px;
+        overflow: hidden;
+        box-shadow: 0 26px 70px rgba(0, 0, 0, 0.65);
+      }
+      /* Sur téléphone : carte raisonnable près du bas (pas plein écran, pas trop grosse). */
+      @media (max-width: 600px) {
+        .chatwrap {
+          top: auto;
+          left: 10px;
+          right: 10px;
+          bottom: 10px;
+          width: auto;
+          height: 74vh;
+          max-width: none;
+          max-height: 80vh;
+        }
+        .chatbox {
+          border-radius: 22px;
+        }
+        /* photo moins zoomée : on cadre sur le haut du visage */
+        .vidposter {
+          object-position: center 18%;
+        }
+      }
+      /* ===== Widget vidéo ===== */
+      .callmode {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background: #0c0d11;
+      }
+      .callscene {
+        position: absolute;
+        inset: 0;
+      }
+      .vidposter {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .vidfill {
+        position: absolute !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: cover !important;
+        z-index: 2;
+        background: transparent;
+        display: none; /* affichée (classe .show) par le JS quand le flux arrive */
+      }
+      .vidfill.show {
+        display: block;
+      }
+      .vidposter {
+        z-index: 1;
+        filter: saturate(1.05);
+        transition: opacity 0.6s ease;
+      }
+      /* mode appel : suggestions masquées, mais champ texte + réponses visibles (secours fiable). */
+      .callmode .qsugg {
+        display: none;
+      }
+      .callmode .chbar {
+        display: flex;
+        position: absolute;
+        left: 14px;
+        right: 14px;
+        bottom: 14px;
+        width: auto;
+        transform: none;
+        opacity: 0.95;
+        z-index: 6;
+      }
+      .callmode .widget-bottom {
+        bottom: 64px;
+      }
+      .callmode .msgs {
+        display: block;
+        position: absolute;
+        left: 14px;
+        right: 14px;
+        bottom: 116px;
+        max-height: 40%;
+        overflow-y: auto;
+        z-index: 6;
+        padding: 8px;
+        background: rgba(0, 0, 0, 0.42);
+        border-radius: 14px;
+        backdrop-filter: blur(5px);
+      }
+      .callmode .msgs:empty {
+        display: none;
+      }
+      /* dégradés haut + bas pour lisibilité des bandeaux */
+      .callscene::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        background:
+          linear-gradient(180deg, rgba(0, 0, 0, 0.55), transparent 22%),
+          linear-gradient(0deg, rgba(0, 0, 0, 0.65), transparent 28%);
+        pointer-events: none;
+      }
+      .widget-top {
+        position: absolute;
+        top: 16px;
+        left: 18px;
+        z-index: 4;
+        display: flex;
+        align-items: center;
+      }
+      .widget-bottom {
+        position: absolute;
+        bottom: 18px;
+        left: 18px;
+        right: 18px;
+        z-index: 4;
+        text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+      }
+      .callx {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        z-index: 6;
+        background: rgba(0, 0, 0, 0.4);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        color: #fff;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        font-size: 18px;
+        cursor: pointer;
+        transition:
+          background 0.2s,
+          transform 0.2s;
+      }
+      .callx:hover {
+        background: rgba(255, 255, 255, 0.14);
+        transform: rotate(90deg);
+      }
+      /* Pastille verte "en ligne" (inline, à côté du nom) */
+      .statusdot {
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #3ad29a;
+        margin-left: 9px;
+        vertical-align: middle;
+        box-shadow: 0 0 10px rgba(58, 210, 154, 0.9);
+        animation: dotpulse 2s infinite;
+      }
+      @keyframes dotpulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.45;
+        }
+      }
+      .callname {
+        font-family: var(--serif);
+        font-style: italic;
+        font-size: 23px;
+        font-weight: 600;
+        color: #fff;
+        text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+      }
+      .callsub {
+        font-size: 10px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--gold-soft);
+        font-weight: 500;
+      }
+      .callstate {
+        font-size: 14px;
+        color: #f0ece2;
+        margin-top: 5px;
+        min-height: 18px;
+        font-weight: 300;
+      }
+      .callctrl {
+        display: none;
+      }
+      .chf {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 13px 15px;
+        background: linear-gradient(
+          135deg,
+          rgba(200, 166, 87, 0.16),
+          transparent
+        );
+        border-bottom: 1px solid var(--line);
+      }
+      .chf .d {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        overflow: hidden;
+        flex: none;
+        box-shadow: 0 0 0 2px rgba(200, 166, 87, 0.45);
+        position: relative;
+      }
+      .chf .d img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .chf .d.live::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        box-shadow: 0 0 0 0 rgba(214, 95, 95, 0.6);
+        animation: micpulse 1.5s infinite;
+      }
+      .chf b {
+        font-size: 14px;
+        color: var(--cream);
+        font-weight: 500;
+      }
+      .chf span {
+        font-size: 11px;
+        color: var(--gold-soft);
+        display: block;
+      }
+      .chf .x {
+        margin-left: auto;
+        background: none;
+        border: 0;
+        color: var(--muted);
+        font-size: 20px;
+        cursor: pointer;
+      }
+      /* (la zone messages du mode appel est gérée plus haut : visible en overlay) */
+      .m {
+        max-width: 86%;
+        padding: 9px 13px;
+        border-radius: 13px;
+        font-size: 13.5px;
+        line-height: 1.5;
+      }
+      .m.bot {
+        align-self: flex-start;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--line);
+        color: #e6e1d4;
+        border-bottom-left-radius: 4px;
+      }
+      .m.me {
+        align-self: flex-end;
+        background: linear-gradient(135deg, var(--gold-soft), var(--gold-deep));
+        color: #1a1408;
+        border-bottom-right-radius: 4px;
+      }
+      .m.src {
+        align-self: flex-start;
+        font-size: 10px;
+        color: var(--muted);
+        padding: 0 4px;
+      }
+      .voicebar {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        padding: 13px 14px;
+        border-top: 1px solid var(--line);
+        background: radial-gradient(
+          400px 120px at 16% 50%,
+          rgba(200, 166, 87, 0.1),
+          transparent 70%
+        );
+      }
+      .micbtn {
+        flex: none;
+        width: 62px;
+        height: 62px;
+        border-radius: 50%;
+        border: 0;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(
+          120% 120% at 30% 25%,
+          #f3e2b0,
+          var(--gold) 55%,
+          var(--gold-deep)
+        );
+        box-shadow:
+          0 8px 26px rgba(200, 166, 87, 0.45),
+          0 0 0 1px rgba(255, 255, 255, 0.25) inset,
+          0 0 0 8px rgba(200, 166, 87, 0.1);
+        transition:
+          transform 0.18s ease,
+          box-shadow 0.3s ease;
+      }
+      .micbtn:hover {
+        transform: translateY(-2px) scale(1.04);
+        box-shadow:
+          0 12px 32px rgba(200, 166, 87, 0.55),
+          0 0 0 1px rgba(255, 255, 255, 0.3) inset,
+          0 0 0 10px rgba(200, 166, 87, 0.14);
+      }
+      .micbtn:active {
+        transform: scale(0.95);
+      }
+      .micbtn svg {
+        width: 27px;
+        height: 27px;
+        color: #1a1408;
+      }
+      .micbtn.live {
+        background: radial-gradient(
+          120% 120% at 30% 25%,
+          #ec8a8a,
+          #d65f5f 55%,
+          #9c2f2f
+        );
+        animation: micpulse 1.6s infinite;
+      }
+      .micbtn.live svg {
+        color: #fff;
+      }
+      @keyframes micpulse {
+        0% {
+          box-shadow: 0 0 0 0 rgba(214, 95, 95, 0.5);
+        }
+        70% {
+          box-shadow: 0 0 0 16px rgba(214, 95, 95, 0);
+        }
+        100% {
+          box-shadow: 0 0 0 0 rgba(214, 95, 95, 0);
+        }
+      }
+      .voicetxt b {
+        display: block;
+        font-size: 15px;
+        color: var(--cream);
+        font-weight: 500;
+      }
+      .voicetxt span {
+        font-size: 12px;
+        color: var(--gold-soft);
+      }
+      .actus {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+      }
+      .actu {
+        display: block;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 20px 22px;
+        background: linear-gradient(
+          160deg,
+          rgba(23, 26, 35, 0.9),
+          rgba(15, 17, 23, 0.9)
+        );
+        transition:
+          transform 0.25s,
+          border-color 0.25s;
+      }
+      .actu:hover {
+        transform: translateY(-4px);
+        border-color: rgba(200, 166, 87, 0.5);
+      }
+      .actu .src {
+        font-size: 10px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--gold);
+      }
+      .actu h4 {
+        font-family: var(--serif);
+        font-weight: 600;
+        font-size: 21px;
+        color: var(--cream);
+        margin: 7px 0 6px;
+        line-height: 1.2;
+      }
+      .actu p {
+        font-size: 13px;
+        line-height: 1.55;
+        color: var(--muted);
+      }
+      .actu .go {
+        margin-top: 11px;
+        font-size: 12px;
+        color: var(--gold-soft);
+      }
+      .actu-skel {
+        grid-column: 1 / -1;
+        text-align: center;
+        color: var(--muted);
+        font-style: italic;
+        padding: 30px;
+      }
+      .demarches {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+      }
+      .dem {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        padding: 16px 18px;
+        background: rgba(255, 255, 255, 0.025);
+        cursor: pointer;
+        transition:
+          transform 0.2s,
+          border-color 0.2s,
+          background 0.2s;
+      }
+      .dem:hover {
+        transform: translateY(-3px);
+        border-color: rgba(200, 166, 87, 0.5);
+        background: rgba(200, 166, 87, 0.06);
+      }
+      .dem .di {
+        flex: none;
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(200, 166, 87, 0.1);
+        border: 1px solid var(--line);
+        font-size: 19px;
+      }
+      .dem b {
+        display: block;
+        font-size: 14.5px;
+        color: var(--cream);
+        font-weight: 500;
+      }
+      .dem span {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      @media (max-width: 880px) {
+        .demarches {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 880px) {
+        .actus {
+          grid-template-columns: 1fr;
+        }
+      }
+      /* Mode immersif : micro auto (masqué) ; barre de saisie discrète tout en bas (accessibilité) */
+      .callmode .callctrl {
+        display: none;
+      }
+      .chbar {
+        position: fixed;
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(460px, 90vw);
+        z-index: 6;
+        display: flex;
+        gap: 9px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        opacity: 0.55;
+        transition: opacity 0.25s;
+      }
+      .chbar:focus-within {
+        opacity: 1;
+      }
+      .chbar input {
+        flex: 1;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        border-radius: 22px;
+        padding: 12px 17px;
+        color: var(--cream);
+        font: inherit;
+        font-size: 14px;
+        outline: none;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
+      }
+      .chbar input::placeholder {
+        color: rgba(255, 255, 255, 0.32);
+      }
+      .chbar input:focus {
+        border-color: rgba(200, 166, 87, 0.7);
+        box-shadow: 0 0 0 3px rgba(200, 166, 87, 0.14);
+      }
+      .chbar button {
+        flex: none;
+        background: radial-gradient(
+          120% 120% at 30% 25%,
+          #f3e2b0,
+          var(--gold) 60%,
+          var(--gold-deep)
+        );
+        border: 0;
+        color: var(--ink);
+        border-radius: 50%;
+        width: 46px;
+        height: 46px;
+        font-size: 17px;
+        cursor: pointer;
+        box-shadow: 0 4px 14px rgba(200, 166, 87, 0.4);
+        transition: transform 0.15s;
+      }
+      .chbar button:hover {
+        transform: scale(1.06);
+      }
+      /* Suggestions rapides */
+      .qsugg {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 7px;
+        padding: 4px 18px 12px;
+        position: relative;
+        z-index: 1;
+      }
+      .qsugg button {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(200, 166, 87, 0.25);
+        color: var(--gold-soft);
+        font: inherit;
+        font-size: 12px;
+        padding: 7px 13px;
+        border-radius: 20px;
+        cursor: pointer;
+        transition:
+          background 0.2s,
+          border-color 0.2s,
+          transform 0.15s;
+      }
+      .qsugg button:hover {
+        background: rgba(200, 166, 87, 0.16);
+        border-color: rgba(200, 166, 87, 0.55);
+        transform: translateY(-1px);
+      }
+      /* Focus clavier discret sur le bouton micro (accessibilité sans laideur) */
+      .micbtn:focus-visible {
+        outline: none;
+        box-shadow:
+          0 8px 26px rgba(200, 166, 87, 0.45),
+          0 0 0 3px rgba(255, 255, 255, 0.5),
+          0 0 0 7px rgba(200, 166, 87, 0.35);
+      }
+
+      @media (max-width: 880px) {
+        nav,
+        .langs {
+          display: none;
+        }
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        header {
+          padding: 13px 18px;
+        }
+        .rubriques {
+          padding: 70px 18px 80px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- crest reused -->
+    <svg style="display: none">
+      <symbol id="crest" viewBox="0 0 80 94">
+        <path
+          d="M40 4 L74 16 V46 C74 70 58 84 40 90 C22 84 6 70 6 46 V16 Z"
+          fill="none"
+          stroke="url(#g)"
+          stroke-width="2.4"
+        />
+        <path
+          d="M40 14 L64 23 V46 C64 64 52 75 40 80 C28 75 16 64 16 46 V23 Z"
+          fill="rgba(200,166,87,.06)"
+          stroke="url(#g)"
+          stroke-width="1"
+        />
+        <text
+          x="40"
+          y="56"
+          text-anchor="middle"
+          font-family="Cormorant Garamond,serif"
+          font-style="italic"
+          font-weight="600"
+          font-size="34"
+          fill="url(#g)"
+        >
+          RG
+        </text>
+        <path
+          d="M22 64 Q31 60 40 64 T58 64"
+          fill="none"
+          stroke="url(#g)"
+          stroke-width="1.4"
+          opacity=".8"
+        />
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fdf3d8" />
+            <stop offset="1" stop-color="#b08f3e" />
+          </linearGradient>
+        </defs>
+      </symbol>
+    </svg>
+
+    <header>
+      <div class="brand">
+        <svg class="crest"><use href="#crest" /></svg>
+        <div><b>Rive-de-Gier</b><span>Portail Citoyen</span></div>
+      </div>
+      <nav>
+        <a class="on" href="#top">Accueil</a
+        ><a onclick="scrollActus()">Actualités</a
+        ><a onclick="scrollAgenda()">Activités</a
+        ><a onclick="openChat()">Guide</a
+        ><a
+          onclick="
+            document
+              .getElementById('participation-sec')
+              .scrollIntoView({ behavior: 'smooth' })
+          "
+          >Participation</a
+        ><a
+          onclick="
+            document
+              .getElementById('demarches-sec')
+              .scrollIntoView({ behavior: 'smooth' })
+          "
+          >Démarches</a
+        ><a
+          onclick="
+            document
+              .getElementById('communaute-sec')
+              .scrollIntoView({ behavior: 'smooth' })
+          "
+          >Communauté</a
+        >
+      </nav>
+      <div class="htools">
+        <select
+          class="langsel"
+          id="langsel"
+          title="Choisir la langue"
+          aria-label="Choisir la langue de l'assistant"
+        ></select>
+        <div class="cta" onclick="openChat()">✦ Parler à l'assistant</div>
+      </div>
+    </header>
+
+    <section class="hero">
+      <svg class="crest-big"><use href="#crest" /></svg>
+      <div class="kicker">Ville de la vallée du Gier · Loire</div>
+      <h1>Rive-de-Gier</h1>
+      <div class="addr">
+        Place de la Libération · 42800 · Saint-Étienne Métropole
+      </div>
+      <div class="divider"><i></i><b></b><i></i></div>
+      <p class="lead">
+        Une question sur la ville, vos démarches, son histoire ou ses
+        sorties&nbsp;? Parlez à l'assistant — il vous répond, jour et nuit, en
+        plusieurs langues.
+      </p>
+
+      <div class="orb" onclick="openChat()">
+        <div class="av"><img src="/lea.jpg" alt="Léa" /></div>
+        <div class="t">
+          <b>Parler à Léa</b><span>elle vous accueille…</span>
+        </div>
+      </div>
+      <div class="phone">ou appelez l'accueil au <b>04 77 83 07 80</b></div>
+
+      <div class="stats">
+        <div class="stat">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+          >
+            <path
+              d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"
+            />
+          </svg>
+          ~15 200 habitants
+        </div>
+        <div class="stat">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+          </svg>
+          Réponses 24h/24
+        </div>
+        <div class="stat">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z" />
+          </svg>
+          En plusieurs langues
+        </div>
+      </div>
+      <div class="scroll">Découvrir ▾</div>
+    </section>
+
+    <section class="rubriques">
+      <div class="sec-head">
+        <div class="k">Le portail</div>
+        <h2>Tout Rive-de-Gier, en un lieu</h2>
+      </div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <section class="rubriques" id="actus-sec" style="padding-top: 0">
+      <div class="sec-head">
+        <div class="k">En direct de la ville</div>
+        <h2>Actualités</h2>
+      </div>
+      <div class="actus" id="actus">
+        <div class="actu-skel">Chargement des actualités…</div>
+      </div>
+    </section>
+
+    <section class="rubriques" id="agenda-sec" style="padding-top: 0">
+      <div class="sec-head">
+        <div class="k">Sortir à Rive-de-Gier</div>
+        <h2>Activités &amp; agenda</h2>
+      </div>
+      <div class="actus" id="agenda">
+        <div class="actu-skel">Chargement de l'agenda…</div>
+      </div>
+    </section>
+
+    <section class="rubriques" id="demarches-sec" style="padding-top: 0">
+      <div class="sec-head">
+        <div class="k">En un clic</div>
+        <h2>Vos démarches</h2>
+      </div>
+      <div class="demarches" id="demarches"></div>
+    </section>
+
+    <section class="rubriques" id="formulaires-sec" style="padding-top: 0">
+      <div class="sec-head">
+        <div class="k">Formulaires officiels</div>
+        <h2>CERFA &amp; téléservices</h2>
+      </div>
+      <p
+        style="
+          max-width: 760px;
+          margin: -6px auto 18px;
+          color: #cdc6bb;
+          font-size: 14px;
+          line-height: 1.6;
+          text-align: center;
+        "
+      >
+        Les formulaires officiels de l'État, à télécharger ou remplir en ligne
+        sur service-public.fr — puis à transmettre par le canal officiel indiqué
+        (en ligne, en mairie ou à l'organisme compétent). Léa peut vous guider.
+      </p>
+      <div class="demarches" id="formulaires"></div>
+
+      <div class="parti" style="margin-top: 22px">
+        <p class="parti-intro" style="margin-bottom: 14px">
+          <b>L'agent fait votre démarche.</b> Choisissez la démarche — y compris
+          une <b>déclaration de perte de document</b> (pièce d'identité,
+          passeport, permis…) — renseignez vos informations : l'<b>Agent
+          Démarches</b> identifie le <b>bon organisme</b>, génère le document
+          <b>pré-rempli (PDF)</b> et, sur votre clic <b>« Envoyer »</b>, le
+          transmet avec une <b>référence de suivi</b> pour accélérer le
+          traitement.
+          <span style="color: #9c9486"
+            >Vos données restent sur votre appareil ; rien n'est stocké.</span
+          >
+        </p>
+        <input
+          class="cfi"
+          id="cf-situation"
+          style="margin-bottom: 10px"
+          placeholder="Décrivez votre besoin (ex. « j'ai perdu ma carte d'identité », « je déménage »…)"
+        />
+        <div class="parti-cats" id="cerfa-pick"></div>
+        <div id="cerfa-pieces"></div>
+        <div
+          style="
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+          "
+        >
+          <input class="cfi" id="cf-prenom" placeholder="Prénom" />
+          <input class="cfi" id="cf-nom" placeholder="Nom" />
+          <input
+            class="cfi"
+            id="cf-naissance"
+            placeholder="Date de naissance"
+          />
+          <input class="cfi" id="cf-tel" placeholder="Téléphone" />
+          <input
+            class="cfi"
+            id="cf-email"
+            placeholder="Votre e-mail"
+            style="grid-column: 1 / -1"
+          />
+          <input
+            class="cfi"
+            id="cf-adresse"
+            placeholder="Adresse complète"
+            style="grid-column: 1 / -1"
+          />
+        </div>
+        <textarea
+          id="cf-objet"
+          rows="3"
+          maxlength="1500"
+          placeholder="Objet / précisions de votre demande…"
+          aria-label="Objet de la demande"
+          style="
+            width: 100%;
+            box-sizing: border-box;
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(212, 175, 108, 0.2);
+            border-radius: 12px;
+            color: #f3ede2;
+            padding: 12px;
+            font-family: inherit;
+            font-size: 15px;
+            resize: vertical;
+          "
+        ></textarea>
+        <div class="parti-row">
+          <span class="parti-note">📎 PDF généré sur votre appareil</span>
+          <span>
+            <button
+              id="cf-pdf"
+              onclick="genererCerfaPDF()"
+              style="
+                background: rgba(255, 255, 255, 0.08);
+                color: #e7e2d6;
+                border: 1px solid rgba(212, 175, 108, 0.3);
+                border-radius: 999px;
+                padding: 12px 20px;
+                font-weight: 600;
+                font-family: inherit;
+                font-size: 14px;
+                cursor: pointer;
+                margin-right: 8px;
+              "
+            >
+              ⬇️ Télécharger le PDF
+            </button>
+            <button id="cf-send" onclick="envoyerCerfaMail()">
+              ✉️ Envoyer
+            </button>
+          </span>
+        </div>
+        <div id="cf-ok" class="parti-ok" hidden></div>
+      </div>
+    </section>
+
+    <style>
+      .parti {
+        max-width: 720px;
+        margin: 0 auto;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(212, 175, 108, 0.18);
+        border-radius: 18px;
+        padding: 26px 24px;
+      }
+      .parti-intro {
+        color: #cdc6bb;
+        font-size: 15px;
+        line-height: 1.6;
+        margin: 0 0 18px;
+      }
+      .parti-cats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+      .parti-cat {
+        padding: 7px 14px;
+        border-radius: 999px;
+        border: 1px solid rgba(212, 175, 108, 0.3);
+        color: #d9d2c6;
+        background: transparent;
+        cursor: pointer;
+        font-size: 13px;
+        font-family: inherit;
+        transition: 0.18s;
+      }
+      .parti-cat.on {
+        background: linear-gradient(135deg, #d4af6c, #b8893f);
+        color: #1a140a;
+        border-color: transparent;
+        font-weight: 600;
+      }
+      #parti-msg {
+        width: 100%;
+        box-sizing: border-box;
+        background: rgba(0, 0, 0, 0.25);
+        border: 1px solid rgba(212, 175, 108, 0.2);
+        border-radius: 12px;
+        color: #f3ede2;
+        padding: 14px;
+        font-family: inherit;
+        font-size: 15px;
+        resize: vertical;
+      }
+      #parti-msg:focus {
+        outline: 2px solid rgba(212, 175, 108, 0.5);
+        border-color: transparent;
+      }
+      .parti-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 14px;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .parti-note {
+        color: #9c9486;
+        font-size: 13px;
+      }
+      #parti-send {
+        background: linear-gradient(135deg, #d4af6c, #b8893f);
+        color: #1a140a;
+        border: 0;
+        border-radius: 999px;
+        padding: 12px 26px;
+        font-weight: 600;
+        font-family: inherit;
+        font-size: 15px;
+        cursor: pointer;
+      }
+      #parti-send:disabled {
+        opacity: 0.6;
+        cursor: default;
+      }
+      .parti-ok {
+        margin-top: 16px;
+        padding: 14px 16px;
+        border-radius: 12px;
+        background: rgba(120, 180, 120, 0.12);
+        border: 1px solid rgba(120, 180, 120, 0.35);
+        color: #cfe6cf;
+        font-size: 15px;
+      }
+      /* Autocomplétion d'adresse (Base Adresse Nationale — data.gouv) */
+      .ban-box {
+        position: absolute;
+        z-index: 300;
+        background: #15171f;
+        border: 1px solid rgba(212, 175, 108, 0.35);
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      }
+      .ban-item {
+        padding: 9px 12px;
+        font-size: 14px;
+        color: #e7e2d6;
+        cursor: pointer;
+      }
+      .ban-item:hover {
+        background: rgba(212, 175, 108, 0.18);
+      }
+      .cfi {
+        background: rgba(0, 0, 0, 0.25);
+        border: 1px solid rgba(212, 175, 108, 0.2);
+        border-radius: 10px;
+        color: #f3ede2;
+        padding: 11px 13px;
+        font-family: inherit;
+        font-size: 14px;
+      }
+      .cfi:focus,
+      #cf-objet:focus {
+        outline: 2px solid rgba(212, 175, 108, 0.45);
+        border-color: transparent;
+      }
+      #cf-send {
+        background: linear-gradient(135deg, #d4af6c, #b8893f);
+        color: #1a140a;
+        border: 0;
+        border-radius: 999px;
+        padding: 12px 22px;
+        font-weight: 600;
+        font-family: inherit;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      #cf-pdf:disabled,
+      #cf-send:disabled {
+        opacity: 0.6;
+        cursor: default;
+      }
+      .sg-aux {
+        background: rgba(255, 255, 255, 0.08);
+        color: #e7e2d6;
+        border: 1px solid rgba(212, 175, 108, 0.3);
+        border-radius: 999px;
+        padding: 10px 16px;
+        font-weight: 600;
+        font-family: inherit;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      #sg-send,
+      #al-send,
+      #rv-send {
+        background: linear-gradient(135deg, #d4af6c, #b8893f);
+        color: #1a140a;
+        border: 0;
+        border-radius: 999px;
+        padding: 12px 24px;
+        font-weight: 600;
+        font-family: inherit;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      #sg-send:disabled,
+      #al-send:disabled,
+      #rv-send:disabled {
+        opacity: 0.6;
+        cursor: default;
+      }
+      .rv-slot {
+        background: rgba(0, 0, 0, 0.25);
+        border: 1px solid rgba(212, 175, 108, 0.3);
+        color: #e7e2d6;
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 14px;
+        font-family: inherit;
+        cursor: pointer;
+      }
+      .rv-slot.on {
+        background: linear-gradient(135deg, #d4af6c, #b8893f);
+        color: #1a140a;
+        border-color: transparent;
+        font-weight: 600;
+      }
+    </style>
+    <section class="rubriques" id="participation-sec" style="padding-top: 0">
+      <div class="sec-head">
+        <div class="k">Votre voix compte</div>
+        <h2>Participation citoyenne</h2>
+      </div>
+      <div class="parti">
+        <p class="parti-intro">
+          Une idée pour améliorer la ville, un problème à signaler, un avis sur
+          un projet ? Partagez-le — votre message arrive à la mairie.
+          <b>100 % anonyme</b> : aucune donnée personnelle n'est enregistrée.
+        </p>
+        <div class="parti-cats" id="parti-cats"></div>
+        <textarea
+          id="parti-msg"
+          rows="4"
+          maxlength="2000"
+          placeholder="Votre idée, suggestion ou signalement…"
+          aria-label="Votre message à la mairie"
+        ></textarea>
+        <div class="parti-row">
+          <span class="parti-note">🔒 Anonyme · RGPD</span>
+          <button id="parti-send" onclick="envoyerParticipation()">
+            Envoyer à la mairie
+          </button>
+        </div>
+        <div id="parti-ok" class="parti-ok" hidden>
+          Merci ! Votre contribution a bien été transmise à la mairie. 🌱
+        </div>
+      </div>
+    </section>
+
+    <section class="rubriques" id="communaute-sec" style="padding-top: 0">
+      <div class="sec-head">
+        <div class="k">Vivre ensemble</div>
+        <h2>Vie associative &amp; entraide</h2>
+      </div>
+      <div class="demarches" id="communaute"></div>
+    </section>
+
+    <style>
+      .urg-warn {
+        background: #2a1512;
+        border: 1px solid #b3261e;
+        color: #ffd9d4;
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-bottom: 16px;
+        line-height: 1.5;
+      }
+      .urg-h {
+        margin: 18px 0 8px;
+        font-size: 1.02em;
+      }
+      .urg-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+        gap: 10px;
+      }
+      .urg-card {
+        display: block;
+        text-decoration: none;
+        background: #1c1a16;
+        border: 1px solid #2e2a24;
+        border-radius: 12px;
+        padding: 12px 14px;
+        color: inherit;
+        transition: border-color 0.15s, transform 0.1s;
+      }
+      .urg-card:hover {
+        border-color: #ff6b5e;
+        transform: translateY(-1px);
+      }
+      .urg-card.vital {
+        border-color: #7a2a24;
+      }
+      .urg-num {
+        font-size: 1.5em;
+        font-weight: 800;
+        color: #ff6b5e;
+        letter-spacing: 0.5px;
+      }
+      .urg-card .ut {
+        font-weight: 600;
+        margin-top: 2px;
+      }
+      .urg-card .ud {
+        color: #9c9486;
+        font-size: 0.88em;
+        margin-top: 2px;
+        line-height: 1.4;
+      }
+      .urg-fiche {
+        margin-top: 22px;
+        background: #16140f;
+        border: 1px solid #2e2a24;
+        border-radius: 14px;
+        padding: 14px 16px;
+      }
+      .urg-fiche .cfi {
+        margin-bottom: 8px;
+      }
+      .urg-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 6px;
+      }
+      .urg-actions a,
+      .urg-actions button {
+        flex: 1;
+        min-width: 160px;
+        text-align: center;
+        padding: 11px 14px;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        border: 1px solid #2e2a24;
+      }
+      .urg-actions .btn-prim {
+        background: #b3261e;
+        color: #fff;
+        border-color: #b3261e;
+      }
+      .urg-actions .btn-sec {
+        background: #221f1a;
+        color: #e8e1d5;
+      }
+      #urg-geo {
+        background: #221f1a;
+        color: #e8e1d5;
+        border: 1px solid #2e2a24;
+        border-radius: 10px;
+        padding: 9px 13px;
+        cursor: pointer;
+        margin-bottom: 8px;
+        font-weight: 600;
+      }
+      .urg-geo-out {
+        color: #9c9486;
+        font-size: 0.88em;
+        margin-bottom: 8px;
+      }
+      .urg-sign {
+        margin-top: 16px;
+        color: #cfc7ba;
+      }
+      .urg-sign a {
+        color: #ff6b5e;
+      }
+      .card.sos {
+        border-color: #b3261e;
+      }
+      .card.sos .tag {
+        background: #b3261e;
+        color: #fff;
+      }
+    </style>
+    <section class="rubriques" id="urgence-sec" style="padding-top: 0">
+      <div class="sec-head">
+        <div class="k" style="color: #ff6b5e">Urgences · 24h/24 · gratuit</div>
+        <h2>Assistant Urgence</h2>
+      </div>
+      <div class="parti">
+        <div class="urg-warn">
+          ⚠️ En cas de <b>danger immédiat, appelez</b> — touchez un numéro pour
+          lancer l'appel. Léa <b>ne contacte jamais les secours à votre
+          place</b> ; elle vous met en relation avec le bon service et prépare
+          ce que vous allez dire.
+        </div>
+
+        <h4 class="urg-h">🚨 Urgences vitales</h4>
+        <div class="urg-grid" id="urg-vital"></div>
+
+        <h4 class="urg-h">🏠 Hébergement, social &amp; protection</h4>
+        <div class="urg-grid" id="urg-social"></div>
+
+        <h4 class="urg-h">🩺 Non vital &amp; pratique</h4>
+        <div class="urg-grid" id="urg-prat"></div>
+
+        <div class="urg-fiche">
+          <h4 class="urg-h" style="margin-top: 0">
+            📋 Préparez ce que vous allez dire
+          </h4>
+          <p class="parti-intro" style="margin-bottom: 10px">
+            Donnez ces infos aux secours, ou envoyez-les par
+            <b>SMS au 114</b>. Tout reste sur votre appareil — rien n'est stocké.
+          </p>
+          <button id="urg-geo" type="button">📍 Utiliser ma position</button>
+          <div class="urg-geo-out" id="urg-geo-out"></div>
+          <input
+            class="cfi"
+            id="urg-lieu"
+            placeholder="Lieu / adresse précise (ex. 12 rue de la République, 2e étage)"
+          />
+          <input
+            class="cfi"
+            id="urg-nature"
+            placeholder="Que se passe-t-il ? (malaise, incendie, accident, agression…)"
+          />
+          <input
+            class="cfi"
+            id="urg-pers"
+            placeholder="Combien de personnes ? Des blessés ?"
+          />
+          <textarea
+            class="cfi"
+            id="urg-ctx"
+            rows="2"
+            placeholder="Contexte utile (depuis quand, dangers, votre prénom…)"
+          ></textarea>
+          <div class="urg-actions">
+            <a id="urg-sms" class="btn-prim" href="sms:114">✉️ Envoyer par SMS au 114</a>
+            <button id="urg-copy" class="btn-sec" type="button">
+              📋 Copier la fiche
+            </button>
+          </div>
+          <div id="urg-msg" style="margin-top: 8px; color: #6fcf97"></div>
+        </div>
+
+        <div class="urg-sign">
+          Pour un problème <b>non urgent</b> (voirie, dépôt sauvage, éclairage) :
+          <a href="#" onclick="scrollSignalement();return false">→ Signaler à la mairie</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="rubriques" id="signalement-sec" style="padding-top: 0">
+      <div class="sec-head">
+        <div class="k">À votre service</div>
+        <h2>Signaler un problème</h2>
+      </div>
+      <div class="parti">
+        <p class="parti-intro">
+          Un nid-de-poule, un dépôt sauvage, un lampadaire en panne ?
+          Signalez-le avec une <b>photo</b> et votre <b>position</b> : c'est
+          transmis directement aux services de la mairie, avec un numéro de
+          suivi.
+        </p>
+        <div class="parti-cats" id="sg-cats"></div>
+        <textarea
+          id="sg-desc"
+          rows="3"
+          maxlength="2000"
+          placeholder="Décrivez le problème et son emplacement…"
+          aria-label="Description du problème"
+          style="
+            width: 100%;
+            box-sizing: border-box;
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(212, 175, 108, 0.2);
+            border-radius: 12px;
+            color: #f3ede2;
+            padding: 12px;
+            font-family: inherit;
+            font-size: 15px;
+            resize: vertical;
+          "
+        ></textarea>
+        <input
+          class="cfi"
+          id="sg-adresse"
+          placeholder="Adresse du problème (autocomplétée)"
+          aria-label="Adresse du problème"
+          style="width: 100%; box-sizing: border-box; margin-top: 10px"
+        />
+        <input
+          type="file"
+          id="sg-photo"
+          accept="image/*"
+          capture="environment"
+          hidden
+          onchange="sgChoisirPhoto(this.files[0])"
+        />
+        <div
+          style="
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin: 12px 0;
+          "
+        >
+          <button
+            class="sg-aux"
+            onclick="document.getElementById('sg-photo').click()"
+          >
+            📷 Ajouter une photo
+          </button>
+          <button class="sg-aux" onclick="sgPosition()">📍 Ma position</button>
+          <span id="sg-meta" style="color: #9c9486; font-size: 13px"></span>
+        </div>
+        <img
+          id="sg-preview"
+          alt="aperçu"
+          hidden
+          style="
+            max-height: 150px;
+            border-radius: 10px;
+            border: 1px solid rgba(212, 175, 108, 0.25);
+          "
+        />
+        <input
+          class="cfi"
+          id="sg-contact"
+          placeholder="Votre e-mail (facultatif, pour être recontacté)"
+          style="width: 100%; box-sizing: border-box; margin-top: 12px"
+        />
+        <div class="parti-row">
+          <span class="parti-note">📍 Transmis aux services de la mairie</span>
+          <button id="sg-send" onclick="sgEnvoyer()">
+            Envoyer le signalement
+          </button>
+        </div>
+        <div id="sg-ok" class="parti-ok" hidden></div>
+      </div>
+    </section>
+
+    <section class="rubriques" id="alertes-sec" style="padding-top: 0">
+      <div class="sec-head">
+        <div class="k">Ne rien manquer</div>
+        <h2>Alertes de la ville</h2>
+      </div>
+      <div class="parti">
+        <p class="parti-intro">
+          Recevez par e-mail les <b>alertes importantes</b> : risque
+          d'inondation du Gier, travaux, coupures d'eau, météo. Vous choisissez,
+          et vous pouvez vous désinscrire à tout moment (lien dans chaque
+          e-mail).
+        </p>
+        <div class="parti-cats" id="al-cats"></div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap">
+          <input
+            class="cfi"
+            id="al-email"
+            type="email"
+            placeholder="Votre e-mail"
+            style="flex: 1; min-width: 220px"
+          />
+          <button id="al-send" onclick="alAbonner()">M'abonner</button>
+        </div>
+        <div class="parti-row">
+          <span class="parti-note"
+            >🔒 Uniquement pour les alertes · désinscription libre (RGPD)</span
+          >
+        </div>
+        <div id="al-ok" class="parti-ok" hidden></div>
+      </div>
+    </section>
+
+    <section class="rubriques" id="rdv-sec" style="padding-top: 0">
+      <div class="sec-head">
+        <div class="k">Sans file d'attente</div>
+        <h2>Prendre rendez-vous</h2>
+      </div>
+      <div class="parti">
+        <p class="parti-intro">
+          Réservez un créneau en mairie selon le service. Vous recevez une
+          <b>confirmation par e-mail</b>. Les horaires proposés suivent ceux de
+          la mairie (samedi matin : état civil uniquement).
+        </p>
+        <div class="parti-cats" id="rv-services"></div>
+        <div
+          style="display: flex; gap: 10px; flex-wrap: wrap; margin: 4px 0 12px"
+        >
+          <input
+            class="cfi"
+            id="rv-date"
+            type="date"
+            aria-label="Date du rendez-vous"
+          />
+          <span
+            id="rv-hint"
+            style="color: #9c9486; font-size: 13px; align-self: center"
+            >Choisissez un service et une date.</span
+          >
+        </div>
+        <div
+          id="rv-slots"
+          style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px"
+        ></div>
+        <div
+          style="
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+          "
+        >
+          <input class="cfi" id="rv-nom" placeholder="Nom et prénom" />
+          <input
+            class="cfi"
+            id="rv-email"
+            type="email"
+            placeholder="Votre e-mail"
+          />
+        </div>
+        <input
+          class="cfi"
+          id="rv-motif"
+          placeholder="Motif (facultatif)"
+          style="width: 100%; box-sizing: border-box"
+        />
+        <div class="parti-row">
+          <span class="parti-note" id="rv-choix"
+            >Aucun créneau sélectionné</span
+          >
+          <button id="rv-send" onclick="rvConfirmer()">Confirmer le RDV</button>
+        </div>
+        <div id="rv-ok" class="parti-ok" hidden></div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="fb">Ne censeris umquam.</div>
+      Portail Citoyen de Rive-de-Gier — propulsé par ONI · Nexa Foundry.
+      Démonstration.
+    </footer>
+
+    <!-- CHAT -->
+    <div class="chatwrap" id="chatwrap">
+      <div
+        class="chatbox callmode"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Assistant vocal Léa de la ville de Rive-de-Gier"
+      >
+        <button
+          class="x callx"
+          onclick="closeChat()"
+          aria-label="Fermer l'assistant"
+        >
+          ×
+        </button>
+        <!-- Widget appel vidéo : Léa en vidéo D-ID -->
+        <div class="callscene">
+          <!-- vidéo D-ID (remplit le widget) -->
+          <video id="lea-video" class="vidfill" autoplay playsinline></video>
+          <!-- poster (photo) affiché tant que la vidéo n'est pas connectée -->
+          <img class="vidposter" id="vidposter" src="/lea.jpg" alt="Léa" />
+          <!-- conteneur technique caché (refs JS) -->
+          <div class="bigface" id="lea-avatar" style="display: none">
+            <img src="/lea.jpg" alt="" /><canvas id="lea3d"></canvas>
+          </div>
+          <!-- bandeau haut : nom + statut -->
+          <div class="widget-top">
+            <span class="callname">Léa</span>
+            <span class="statusdot" title="En ligne"></span>
+          </div>
+          <!-- bandeau bas : état -->
+          <div class="widget-bottom">
+            <div class="callsub">Assistante de la Ville</div>
+            <div
+              class="callstate"
+              id="lea-state"
+              role="status"
+              aria-live="polite"
+            >
+              connexion…
+            </div>
+          </div>
+        </div>
+        <!-- Zone texte discrète (réponses écrites) -->
+        <div class="msgs" id="msgs" aria-live="polite"></div>
+        <!-- Bouton micro central -->
+        <div class="callctrl">
+          <button
+            class="micbtn"
+            id="micbtn"
+            onclick="toggleVoice()"
+            aria-label="Parler à Léa : activer ou couper le micro"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z" />
+              <path d="M19 11a7 7 0 0 1-14 0M12 18v3" />
+            </svg>
+          </button>
+          <div class="voicetxt">
+            <b id="voicelabel">Parler à Léa</b
+            ><span id="voicehint">appuyez et parlez</span>
+          </div>
+        </div>
+        <div class="qsugg" id="qsugg"></div>
+        <div class="chbar">
+          <input
+            id="q"
+            placeholder="…ou écrivez votre question"
+            autocomplete="off"
+            aria-label="Écrivez votre question à Léa"
+          /><button onclick="send()" aria-label="Envoyer la question">➤</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let lang = "fr";
+      const RUB = [
+        {
+          t: "Urgence",
+          d: "Pompiers, SAMU, police, hébergement d'urgence — le bon numéro en un geste + la fiche à dire.",
+          tag: "SOS 24/7",
+          cls: "sos",
+          ic: '<path d="M12 2 3 7v6c0 5 4 8 9 9 5-1 9-4 9-9V7z"/><path d="M12 8v4M12 16h.01"/>',
+        },
+        {
+          t: "Actualités",
+          d: "L'info officielle de la ville : annonces, communiqués, vie municipale.",
+          tag: "À venir",
+          ic: '<path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+        },
+        {
+          t: "Activités & Agenda",
+          d: "Sorties, événements, marchés et festivités — actualisés en continu.",
+          tag: "Live web",
+          ic: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',
+        },
+        {
+          t: "Guide de la ville",
+          d: "Histoire, patrimoine, loisirs et sport — un guide multilingue.",
+          tag: "Prêt",
+          ic: '<path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h8M8 11h6"/>',
+        },
+        {
+          t: "Participation",
+          d: "Une idée, un signalement, un avis ? Écrivez à la mairie, anonymement.",
+          tag: "Prêt",
+          ic: '<path d="M12 2 3 7v6c0 5 4 8 9 9 5-1 9-4 9-9V7z"/><path d="m9 12 2 2 4-4"/>',
+        },
+        {
+          t: "Démarches",
+          d: "État civil, urbanisme, écoles — l'assistant vous guide pas à pas.",
+          tag: "Prêt",
+          ic: '<path d="M14 3v5h5"/><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M9 13h6M9 17h6"/>',
+        },
+        {
+          t: "Formulaires & CERFA",
+          d: "Les formulaires officiels de l'État à télécharger et remplir — liens directs.",
+          tag: "Prêt",
+          ic: '<path d="M14 3v5h5"/><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M9 13h2M9 17h6"/><path d="M13 13l2 2 3-3"/>',
+        },
+        {
+          t: "Communauté",
+          d: "Associations, clubs, entraide et bénévolat — la vie locale en un coup d'œil.",
+          tag: "Prêt",
+          ic: '<path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+        },
+        {
+          t: "Signaler un problème",
+          d: "Nid-de-poule, dépôt sauvage, panne… Photo + position, transmis à la mairie.",
+          tag: "Prêt",
+          ic: '<path d="M12 9v4M12 17h.01"/><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>',
+        },
+        {
+          t: "Alertes",
+          d: "Inondation, travaux, coupures d'eau, météo — recevez-les par e-mail.",
+          tag: "Prêt",
+          ic: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+        },
+        {
+          t: "Prendre rendez-vous",
+          d: "Réservez un créneau en mairie (état civil, urbanisme…) — confirmation e-mail.",
+          tag: "Prêt",
+          ic: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="m9 15 2 2 4-4"/>',
+        },
+      ];
+      const ACT = {
+        Urgence: "scrollUrgence",
+        Actualités: "scrollActus",
+        "Activités & Agenda": "scrollAgenda",
+        "Guide de la ville": "openChat",
+        Participation: "scrollParti",
+        Démarches: "scrollDemarches",
+        "Formulaires & CERFA": "scrollFormulaires",
+        Communauté: "scrollCommunaute",
+        "Signaler un problème": "scrollSignalement",
+        Alertes: "scrollAlertes",
+        "Prendre rendez-vous": "scrollRdv",
+      };
+      function scrollFormulaires() {
+        document
+          .getElementById("formulaires-sec")
+          .scrollIntoView({ behavior: "smooth" });
+      }
+      window.scrollFormulaires = scrollFormulaires;
+      function scrollParti() {
+        document
+          .getElementById("participation-sec")
+          .scrollIntoView({ behavior: "smooth" });
+      }
+      function scrollDemarches() {
+        document
+          .getElementById("demarches-sec")
+          .scrollIntoView({ behavior: "smooth" });
+      }
+      function scrollCommunaute() {
+        document
+          .getElementById("communaute-sec")
+          .scrollIntoView({ behavior: "smooth" });
+      }
+      function scrollSignalement() {
+        document
+          .getElementById("signalement-sec")
+          .scrollIntoView({ behavior: "smooth" });
+      }
+      window.scrollParti = scrollParti;
+      window.scrollDemarches = scrollDemarches;
+      window.scrollCommunaute = scrollCommunaute;
+      window.scrollSignalement = scrollSignalement;
+      function scrollAlertes() {
+        document
+          .getElementById("alertes-sec")
+          .scrollIntoView({ behavior: "smooth" });
+      }
+      window.scrollAlertes = scrollAlertes;
+      function scrollRdv() {
+        document
+          .getElementById("rdv-sec")
+          .scrollIntoView({ behavior: "smooth" });
+      }
+      window.scrollRdv = scrollRdv;
+      function scrollUrgence() {
+        document
+          .getElementById("urgence-sec")
+          .scrollIntoView({ behavior: "smooth" });
+      }
+      window.scrollUrgence = scrollUrgence;
+      const grid = document.getElementById("grid");
+      grid.innerHTML = RUB.map(
+        (r) =>
+          `<div class="card${r.cls ? " " + r.cls : ""}" onclick="${ACT[r.t] || "openChat"}()">
+  <span class="tag">${r.tag}</span>
+  <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">${r.ic}</svg></div>
+  <h3>${r.t}</h3><p>${r.d}</p><div class="go">Explorer →</div></div>`,
+      ).join("");
+      function scrollActus() {
+        document
+          .getElementById("actus-sec")
+          .scrollIntoView({ behavior: "smooth" });
+      }
+      function scrollAgenda() {
+        document
+          .getElementById("agenda-sec")
+          .scrollIntoView({ behavior: "smooth" });
+      }
+      window.scrollActus = scrollActus;
+      window.scrollAgenda = scrollAgenda;
+
+      // ===== Assistant Urgence : numéros officiels + fiche (aucun envoi auto) =====
+      // Numéros nationaux/sociaux standard (vérifiés). Mairie = n° réel de l'Annuaire.
+      const URG = {
+        vital: [
+          { n: "112", d: "112", t: "Tous secours (Europe)", s: "Numéro unique d'urgence" },
+          { n: "15", d: "15", t: "SAMU", s: "Urgence médicale, malaise" },
+          { n: "18", d: "18", t: "Pompiers", s: "Incendie, accident, secours" },
+          { n: "17", d: "17", t: "Police / Gendarmerie", s: "Agression, danger, délit" },
+          { n: "114", d: "114", t: "Urgence par SMS", s: "Si appeler est impossible (sourd·e / malentendant·e)", sms: true },
+        ],
+        social: [
+          { n: "115", d: "115", t: "Hébergement d'urgence", s: "Samu social — sans-abri, mise à l'abri" },
+          { n: "119", d: "119", t: "Enfance en danger", s: "Allô enfance maltraitée" },
+          { n: "3919", d: "3919", t: "Violences faites aux femmes", s: "Écoute anonyme, 24h/24" },
+          { n: "116006", d: "116 006", t: "Aide aux victimes", s: "France Victimes" },
+        ],
+        prat: [
+          { n: "116117", d: "116 117", t: "Médecin de garde", s: "Soins non vitaux, nuit & week-end" },
+          { n: "3237", d: "3237", t: "Pharmacie de garde", s: "Pharmacie ouverte la plus proche" },
+          { n: "0477830780", d: "04 77 83 07 80", t: "Mairie de Rive-de-Gier", s: "Accueil — questions non urgentes" },
+        ],
+      };
+      function urgEsc(s) {
+        return String(s).replace(
+          /[&<>"']/g,
+          (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[m],
+        );
+      }
+      function urgCard(o, vital) {
+        const href = o.sms ? `sms:${o.n}` : `tel:${o.n}`;
+        return `<a class="urg-card${vital ? " vital" : ""}" href="${href}">
+  <div class="urg-num">${urgEsc(o.d)}</div>
+  <div class="ut">${urgEsc(o.t)}</div>
+  <div class="ud">${urgEsc(o.s)}</div></a>`;
+      }
+      (function initUrgence() {
+        const v = document.getElementById("urg-vital");
+        const so = document.getElementById("urg-social");
+        const pr = document.getElementById("urg-prat");
+        if (!v) return;
+        v.innerHTML = URG.vital.map((o) => urgCard(o, true)).join("");
+        so.innerHTML = URG.social.map((o) => urgCard(o, false)).join("");
+        pr.innerHTML = URG.prat.map((o) => urgCard(o, false)).join("");
+
+        const lieu = document.getElementById("urg-lieu");
+        const nature = document.getElementById("urg-nature");
+        const pers = document.getElementById("urg-pers");
+        const ctx = document.getElementById("urg-ctx");
+        const sms = document.getElementById("urg-sms");
+        const msg = document.getElementById("urg-msg");
+        function ficheTexte() {
+          const L = [];
+          L.push("URGENCE");
+          if (nature.value.trim()) L.push("Nature : " + nature.value.trim());
+          if (lieu.value.trim()) L.push("Lieu : " + lieu.value.trim());
+          if (pers.value.trim()) L.push("Personnes : " + pers.value.trim());
+          if (ctx.value.trim()) L.push("Contexte : " + ctx.value.trim());
+          return L.join("\n");
+        }
+        function majSms() {
+          sms.href = "sms:114?body=" + encodeURIComponent(ficheTexte());
+        }
+        [lieu, nature, pers, ctx].forEach((el) =>
+          el.addEventListener("input", majSms),
+        );
+        majSms();
+
+        document.getElementById("urg-copy").addEventListener("click", () => {
+          const t = ficheTexte();
+          const done = () => {
+            msg.textContent = "✅ Fiche copiée — collez-la dans un SMS, un mail ou lisez-la aux secours.";
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(t).then(done, () => {
+              msg.textContent = t;
+            });
+          } else {
+            msg.textContent = t;
+          }
+        });
+
+        document.getElementById("urg-geo").addEventListener("click", () => {
+          const out = document.getElementById("urg-geo-out");
+          if (!navigator.geolocation) {
+            out.textContent = "Géolocalisation indisponible — saisissez l'adresse à la main.";
+            return;
+          }
+          out.textContent = "Localisation en cours…";
+          navigator.geolocation.getCurrentPosition(
+            async (p) => {
+              const lat = p.coords.latitude,
+                lon = p.coords.longitude;
+              out.textContent = `Position : ${lat.toFixed(5)}, ${lon.toFixed(5)} (précision ±${Math.round(p.coords.accuracy)} m)`;
+              try {
+                const r = await fetch(
+                  `https://api-adresse.data.gouv.fr/reverse/?lon=${lon}&lat=${lat}`,
+                ).then((x) => x.json());
+                const f = r && r.features && r.features[0];
+                if (f && f.properties && f.properties.label) {
+                  lieu.value = f.properties.label;
+                  majSms();
+                }
+              } catch {}
+            },
+            () => {
+              out.textContent = "Position refusée — saisissez l'adresse à la main.";
+            },
+            { enableHighAccuracy: true, timeout: 8000 },
+          );
+        });
+      })();
+
+      // Formulaires officiels (CERFA + téléservices d'État) — liens RÉELS vérifiés.
+      const FORMS = [
+        {
+          e: "🏗️",
+          t: "Permis de construire",
+          s: "CERFA 13409 · à déposer en mairie",
+          url: "https://www.formulaires.service-public.gouv.fr/gf/cerfa_13409.do",
+        },
+        {
+          e: "🔨",
+          t: "Déclaration préalable de travaux",
+          s: "CERFA 13703 · en mairie",
+          url: "https://www.formulaires.service-public.gouv.fr/gf/cerfa_13703.do",
+        },
+        {
+          e: "🪪",
+          t: "Passeport / pièce d'identité",
+          s: "CERFA 12100 · + RDV mairie",
+          url: "https://www.formulaires.service-public.gouv.fr/gf/cerfa_12100.do",
+        },
+        {
+          e: "🚗",
+          t: "Carte grise",
+          s: "en ligne · ANTS",
+          url: "https://immatriculation.ants.gouv.fr/",
+        },
+        {
+          e: "📄",
+          t: "Casier judiciaire (bulletin n°3)",
+          s: "en ligne · gratuit",
+          url: "https://casier-judiciaire.justice.gouv.fr/",
+        },
+        {
+          e: "🗳️",
+          t: "Inscription listes électorales",
+          s: "en ligne · service-public",
+          url: "https://www.service-public.fr/particuliers/vosdroits/R16396",
+        },
+        {
+          e: "🏠",
+          t: "Demande de logement social",
+          s: "en ligne",
+          url: "https://www.demande-logement-social.gouv.fr/",
+        },
+        {
+          e: "🔎",
+          t: "Tous les formulaires CERFA",
+          s: "recherche officielle",
+          url: "https://www.formulaires.service-public.gouv.fr/gf/recherche.do",
+        },
+      ];
+      const fbox = document.getElementById("formulaires");
+      if (fbox)
+        fbox.innerHTML = FORMS.map(
+          (f) =>
+            `<a class="dem" href="${f.url}" target="_blank" rel="noopener" aria-label="${f.t} — formulaire officiel (nouvel onglet)">
+  <div class="di">${f.e}</div><div><b>${f.t}</b><span>${f.s}</span></div><div style="margin-left:auto;color:#d4af6c;font-size:13px">Ouvrir ↗</div></a>`,
+        ).join("");
+
+      // ===== Remplir une demande → PDF pré-rempli + e-mail à l'organisme =====
+      // Destination DÉMO (en prod : l'e-mail du bon organisme par démarche).
+      const CERFA_DEST = "mbbssarl1201@gmail.com";
+      // Démarches traitées par l'agent — chacune routée vers SON bon organisme
+      // (Annuaire), avec les pièces généralement demandées et des mots-clés pour
+      // la détection de situation (déterministe, hors-ligne, souverain).
+      const CERFA_DEMARCHES = [
+        {
+          label: "Acte de naissance / état civil",
+          org: "mairie Rive-de-Gier",
+          pieces: [
+            "Une pièce d'identité du demandeur",
+            "Noms, prénoms et date de naissance de la personne concernée",
+            "Pour une copie intégrale : noms et prénoms des parents",
+          ],
+          mots: ["acte de naissance", "extrait de naissance", "etat civil", "né", "naissance"],
+        },
+        {
+          label: "Acte de mariage",
+          org: "mairie Rive-de-Gier",
+          pieces: [
+            "Une pièce d'identité du demandeur",
+            "Date du mariage et noms/prénoms des époux",
+          ],
+          mots: ["acte de mariage", "mariage", "marié", "epoux", "union"],
+        },
+        {
+          label: "Acte de décès",
+          org: "mairie Rive-de-Gier",
+          pieces: [
+            "Nom et prénom de la personne décédée",
+            "Date du décès (aucune pièce d'identité requise)",
+          ],
+          mots: ["acte de deces", "deces", "deced", "mort", "defunt", "disparu", "enterrement", "obseques"],
+        },
+        {
+          label: "Déclaration de perte de document",
+          org: "mairie Rive-de-Gier",
+          pieces: [
+            "Nature du document perdu (carte d'identité, passeport, permis…)",
+            "Une pièce d'identité si vous en avez encore une",
+            "Date et lieu approximatifs de la perte",
+          ],
+          mots: [
+            "perte", "perdu", "perdue", "vol", "volé", "volée", "egare",
+            "carte d'identite", "carte identite", "cni", "passeport",
+            "permis de conduire", "permis", "carte grise",
+          ],
+        },
+        {
+          label: "Changement d'adresse / déménagement",
+          org: "mairie Rive-de-Gier",
+          pieces: [
+            "Un justificatif de domicile récent (facture, bail…)",
+            "Une pièce d'identité",
+            "Pour toute la famille : noms et dates de naissance",
+          ],
+          mots: ["demenagement", "déménage", "demenage", "changement d'adresse", "nouvelle adresse", "j'emmenage"],
+        },
+        {
+          label: "Inscription sur les listes électorales",
+          org: "mairie Rive-de-Gier",
+          pieces: [
+            "Une pièce d'identité en cours de validité",
+            "Un justificatif de domicile de moins de 3 mois",
+          ],
+          mots: ["liste electorale", "listes electorales", "voter", "vote", "electeur", "election", "carte electorale"],
+        },
+        {
+          label: "Attestation d'accueil",
+          org: "mairie Rive-de-Gier",
+          pieces: [
+            "Une pièce d'identité de l'hébergeant",
+            "Un justificatif de domicile et de propriété/bail",
+            "Justificatifs de ressources",
+            "Identité et dates de séjour de la personne accueillie",
+          ],
+          mots: ["attestation d'accueil", "accueil", "hebergement", "héberger", "invité étranger", "visa"],
+        },
+        {
+          label: "Urbanisme / travaux",
+          org: "mairie Rive-de-Gier",
+          pieces: [
+            "Le formulaire CERFA correspondant (déclaration préalable ou permis)",
+            "Un plan de situation et un plan de masse",
+            "Une description et des photos du projet",
+          ],
+          mots: ["urbanisme", "travaux", "permis de construire", "declaration prealable", "construire", "cloture", "abri", "veranda", "piscine"],
+        },
+        {
+          label: "Crèche / mode de garde (petite enfance)",
+          org: "mairie Rive-de-Gier",
+          pieces: [
+            "Livret de famille ou acte de naissance de l'enfant",
+            "Un justificatif de domicile",
+            "Justificatifs de ressources (avis d'imposition)",
+            "Carnet de santé (vaccinations à jour)",
+          ],
+          mots: ["creche", "halte-garderie", "halte garderie", "mode de garde", "faire garder", "place en creche", "petite enfance", "assistante maternelle", "nourrice", "tout-petit", "bebe"],
+        },
+        {
+          label: "Inscription scolaire",
+          org: "mairie Rive-de-Gier",
+          pieces: [
+            "Livret de famille ou acte de naissance de l'enfant",
+            "Un justificatif de domicile",
+            "Le carnet de santé (vaccinations à jour)",
+          ],
+          mots: ["inscription scolaire", "ecole", "scolaire", "maternelle", "elementaire", "primaire", "rentree", "changer d'ecole"],
+        },
+        {
+          label: "Cantine, périscolaire & loisirs",
+          org: "mairie Rive-de-Gier",
+          pieces: [
+            "Un justificatif de domicile",
+            "Fiche de renseignements de l'enfant (allergies, contacts)",
+            "Avis d'imposition (quotient familial)",
+            "Pour le centre de loisirs : fiche sanitaire et vaccinations",
+          ],
+          mots: ["cantine", "restauration scolaire", "periscolaire", "garderie", "centre de loisirs", "alsh", "accueil de loisirs", "mercredi", "activites enfants", "repas ecole", "vacances scolaires"],
+        },
+        {
+          label: "Recensement citoyen (16 ans)",
+          org: "mairie Rive-de-Gier",
+          pieces: [
+            "Une pièce d'identité du jeune",
+            "Le livret de famille",
+            "Un justificatif de domicile",
+          ],
+          mots: ["recensement", "16 ans", "jdc", "journee defense", "recensé"],
+        },
+        {
+          label: "CCAS / aide sociale",
+          org: "centre communal d'action sociale Rive-de-Gier",
+          pieces: [
+            "Une pièce d'identité",
+            "Un justificatif de domicile",
+            "Vos justificatifs de ressources récents",
+          ],
+          mots: ["ccas", "aide sociale", "assistante sociale", "difficulte", "precarite", "social", "rsa", "minima", "surendettement", "domiciliation"],
+        },
+        {
+          label: "Aide alimentaire",
+          org: "centre communal d'action sociale Rive-de-Gier",
+          pieces: [
+            "Une pièce d'identité",
+            "Un justificatif de domicile",
+            "Vos justificatifs de ressources (ou attestation de situation)",
+          ],
+          mots: ["aide alimentaire", "banque alimentaire", "colis alimentaire", "manger", "plus de quoi manger", "nourriture", "epicerie sociale"],
+        },
+        {
+          label: "Chèque énergie / aide aux factures",
+          org: "centre communal d'action sociale Rive-de-Gier",
+          pieces: [
+            "Une pièce d'identité et un justificatif de domicile",
+            "Vos dernières factures d'énergie (électricité, gaz, eau)",
+            "Vos justificatifs de ressources",
+          ],
+          mots: ["cheque energie", "energie", "electricite", "gaz", "facture", "coupure", "fsl", "impaye", "chauffage"],
+        },
+        {
+          label: "Aide aux personnes âgées (APA, portage de repas)",
+          org: "centre communal d'action sociale Rive-de-Gier",
+          pieces: [
+            "Une pièce d'identité de la personne concernée",
+            "Un justificatif de domicile",
+            "Justificatifs de ressources et, le cas échéant, éléments médicaux",
+          ],
+          mots: ["apa", "personne agee", "agee", "senior", "autonomie", "portage de repas", "repas", "maintien a domicile", "aide a domicile", "vieux", "grand age"],
+        },
+        {
+          label: "Logement",
+          org: "mairie Rive-de-Gier",
+          pieces: [
+            "Une pièce d'identité ou un titre de séjour",
+            "Votre avis d'imposition",
+            "Vos justificatifs de ressources",
+          ],
+          mots: ["logement", "logement social", "hlm", "loyer", "habitation"],
+        },
+        {
+          label: "Subvention à une association",
+          org: "mairie Rive-de-Gier",
+          pieces: [
+            "Statuts de l'association et récépissé de déclaration",
+            "Le dernier bilan / compte de résultat",
+            "Un RIB de l'association",
+            "Le budget prévisionnel du projet",
+          ],
+          mots: ["subvention", "association", "asso", "club", "benevolat", "aide association"],
+        },
+        {
+          label: "Réservation d'une salle municipale",
+          org: "mairie Rive-de-Gier",
+          pieces: [
+            "Une pièce d'identité du demandeur",
+            "Une attestation d'assurance responsabilité civile",
+            "Date, horaires et nature de l'occupation",
+          ],
+          mots: ["reservation de salle", "reserver une salle", "salle municipale", "salle des fetes", "louer une salle", "salle communale"],
+        },
+        {
+          label: "Organiser une manifestation (domaine public)",
+          org: "mairie Rive-de-Gier",
+          pieces: [
+            "Description de la manifestation (lieu, date, public attendu)",
+            "Plan d'implantation et besoins (électricité, barrières…)",
+            "Attestation d'assurance",
+            "Le cas échéant : demande de débit de boissons temporaire",
+          ],
+          mots: ["manifestation", "organiser un evenement", "evenement", "fete de quartier", "vide-grenier", "brocante", "occupation du domaine public", "buvette", "defile"],
+        },
+        {
+          label: "Autre demande",
+          org: "mairie Rive-de-Gier",
+          pieces: [
+            "Une pièce d'identité",
+            "Tout document utile à votre demande",
+          ],
+          mots: [],
+        },
+      ];
+      let cerfaIdx = 0;
+      let cerfaChoice = CERFA_DEMARCHES[0].label;
+      let cerfaOrg = CERFA_DEMARCHES[0].org;
+      const cpick = document.getElementById("cerfa-pick");
+      const cpieces = document.getElementById("cerfa-pieces");
+      if (cpick)
+        cpick.innerHTML = CERFA_DEMARCHES.map(
+          (c, i) =>
+            `<button type="button" class="parti-cat${i === 0 ? " on" : ""}" onclick="choisirCerfa(this, ${i})">${c.label}</button>`,
+        ).join("");
+      function escPieces(s) {
+        return String(s).replace(
+          /[&<>"']/g,
+          (m) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[m],
+        );
+      }
+      function renderPieces(i) {
+        if (!cpieces) return;
+        const p = (CERFA_DEMARCHES[i] && CERFA_DEMARCHES[i].pieces) || [];
+        if (!p.length) {
+          cpieces.innerHTML = "";
+          return;
+        }
+        cpieces.innerHTML =
+          `<div style="background:#1c1a16;border:1px solid #2e2a24;border-radius:12px;padding:12px 14px;margin-bottom:12px">` +
+          `<div style="font-weight:600;margin-bottom:6px">📋 Pièces généralement demandées</div>` +
+          `<ul style="margin:0;padding-left:18px;color:#cfc7ba;line-height:1.55">` +
+          p.map((x) => `<li>${escPieces(x)}</li>`).join("") +
+          `</ul><div style="color:#9c9486;margin-top:6px;font-size:.9em">La mairie confirme la liste exacte selon votre cas.</div></div>`;
+      }
+      function choisirCerfa(el, i) {
+        cerfaIdx = i;
+        cerfaChoice = CERFA_DEMARCHES[i].label;
+        cerfaOrg = CERFA_DEMARCHES[i].org;
+        cpick
+          .querySelectorAll(".parti-cat")
+          .forEach((b) => b.classList.remove("on"));
+        if (el) el.classList.add("on");
+        renderPieces(i);
+      }
+      window.choisirCerfa = choisirCerfa;
+      renderPieces(0);
+
+      // ── Détection de situation : texte libre → bonne démarche (déterministe) ──
+      function normSit(s) {
+        return (s || "")
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "");
+      }
+      function detecterDemarche(txt) {
+        const q = normSit(txt);
+        if (q.length < 3) return -1;
+        let best = -1,
+          bestLen = 0;
+        CERFA_DEMARCHES.forEach((c, i) => {
+          (c.mots || []).forEach((m) => {
+            const nm = normSit(m);
+            if (nm && q.includes(nm) && nm.length > bestLen) {
+              best = i;
+              bestLen = nm.length;
+            }
+          });
+        });
+        return best;
+      }
+      const cfSit = document.getElementById("cf-situation");
+      if (cfSit) {
+        let sitT;
+        cfSit.addEventListener("input", () => {
+          clearTimeout(sitT);
+          sitT = setTimeout(() => {
+            const i = detecterDemarche(cfSit.value);
+            if (i >= 0 && i !== cerfaIdx) {
+              const btn = cpick.querySelectorAll(".parti-cat")[i];
+              choisirCerfa(btn, i);
+            }
+          }, 300);
+        });
+      }
+      function cerfaFields() {
+        const v = (id) => (document.getElementById(id).value || "").trim();
+        return {
+          prenom: v("cf-prenom"),
+          nom: v("cf-nom"),
+          naissance: v("cf-naissance"),
+          tel: v("cf-tel"),
+          email: v("cf-email"),
+          adresse: v("cf-adresse"),
+          objet: v("cf-objet"),
+        };
+      }
+      // Découpe un texte en lignes qui tiennent dans la largeur (pdf-lib ne wrappe pas).
+      function wrapText(text, font, size, maxW) {
+        const out = [];
+        for (const para of String(text).split("\n")) {
+          let line = "";
+          for (const word of para.split(/\s+/)) {
+            const test = line ? line + " " + word : word;
+            if (font.widthOfTextAtSize(test, size) > maxW && line) {
+              out.push(line);
+              line = word;
+            } else line = test;
+          }
+          out.push(line);
+        }
+        return out;
+      }
+      async function buildCerfaPdf() {
+        const f = cerfaFields();
+        const { PDFDocument, StandardFonts, rgb } =
+          await import("https://esm.sh/pdf-lib@1.17.1");
+        const doc = await PDFDocument.create();
+        const page = doc.addPage([595, 842]);
+        const font = await doc.embedFont(StandardFonts.Helvetica);
+        const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+        const gold = rgb(0.55, 0.42, 0.18);
+        const dark = rgb(0.12, 0.12, 0.14);
+        let y = 800;
+        const L = 56;
+        page.drawText("VILLE DE RIVE-DE-GIER", {
+          x: L,
+          y,
+          size: 11,
+          font: bold,
+          color: gold,
+        });
+        y -= 30;
+        page.drawText("Demande : " + cerfaChoice, {
+          x: L,
+          y,
+          size: 18,
+          font: bold,
+          color: dark,
+        });
+        y -= 16;
+        page.drawText("Le " + new Date().toLocaleDateString("fr-FR"), {
+          x: L,
+          y,
+          size: 10,
+          font,
+          color: rgb(0.4, 0.4, 0.4),
+        });
+        y -= 30;
+        const row = (label, val) => {
+          page.drawText(label, { x: L, y, size: 11, font: bold, color: dark });
+          for (const ln of wrapText(val || "—", font, 11, 595 - L - 170)) {
+            page.drawText(ln, { x: L + 150, y, size: 11, font, color: dark });
+            y -= 16;
+          }
+          y -= 4;
+        };
+        row("Nom et prénom :", (f.prenom + " " + f.nom).trim());
+        row("Date de naissance :", f.naissance);
+        row("Adresse :", f.adresse);
+        row("Téléphone :", f.tel);
+        row("E-mail :", f.email);
+        y -= 8;
+        page.drawText("Objet de la demande :", {
+          x: L,
+          y,
+          size: 11,
+          font: bold,
+          color: dark,
+        });
+        y -= 18;
+        for (const ln of wrapText(f.objet || "—", font, 11, 595 - 2 * L)) {
+          page.drawText(ln, { x: L, y, size: 11, font, color: dark });
+          y -= 16;
+        }
+        page.drawText(
+          "Document généré via le Portail citoyen de Rive-de-Gier.",
+          { x: L, y: 50, size: 9, font, color: rgb(0.5, 0.5, 0.5) },
+        );
+        return doc.save();
+      }
+      function telechargerPdf(bytes, nom) {
+        const blob = new Blob([bytes], { type: "application/pdf" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = nom;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      }
+      function cerfaValide() {
+        const f = cerfaFields();
+        if (!f.prenom || !f.nom || !f.objet) {
+          const ok = document.getElementById("cf-ok");
+          ok.hidden = false;
+          ok.style.background = "rgba(200,120,120,.12)";
+          ok.style.borderColor = "rgba(200,120,120,.4)";
+          ok.style.color = "#e8c9c9";
+          ok.textContent =
+            "Merci de renseigner au moins votre nom, prénom et l'objet de la demande.";
+          return null;
+        }
+        return f;
+      }
+      async function genererCerfaPDF() {
+        if (!cerfaValide()) return;
+        const btn = document.getElementById("cf-pdf");
+        btn.disabled = true;
+        btn.textContent = "Génération…";
+        try {
+          const bytes = await buildCerfaPdf();
+          telechargerPdf(
+            bytes,
+            "demande-" + cerfaChoice.replace(/[^a-z0-9]+/gi, "-") + ".pdf",
+          );
+          const ok = document.getElementById("cf-ok");
+          ok.hidden = false;
+          ok.style.background = "rgba(120,180,120,.12)";
+          ok.style.borderColor = "rgba(120,180,120,.35)";
+          ok.style.color = "#cfe6cf";
+          ok.textContent = "✅ PDF généré et téléchargé.";
+        } catch (e) {
+          console.warn("[CERFA pdf]", e);
+        }
+        btn.disabled = false;
+        btn.textContent = "⬇️ Télécharger le PDF";
+      }
+      window.genererCerfaPDF = genererCerfaPDF;
+      function bytesToB64(bytes) {
+        let bin = "";
+        const u8 = new Uint8Array(bytes);
+        for (let i = 0; i < u8.length; i += 8192)
+          bin += String.fromCharCode.apply(null, u8.subarray(i, i + 8192));
+        return btoa(bin);
+      }
+      function cfOk(html, color) {
+        const ok = document.getElementById("cf-ok");
+        ok.hidden = false;
+        ok.style.background =
+          color === "red" ? "rgba(200,120,120,.12)" : "rgba(120,180,120,.12)";
+        ok.style.borderColor =
+          color === "red" ? "rgba(200,120,120,.4)" : "rgba(120,180,120,.35)";
+        ok.style.color = color === "red" ? "#e8c9c9" : "#cfe6cf";
+        ok.innerHTML = html;
+      }
+      async function envoyerCerfaMail() {
+        const f = cerfaValide();
+        if (!f) return;
+        const btn = document.getElementById("cf-send");
+        btn.disabled = true;
+        btn.textContent = "Envoi…";
+        try {
+          const bytes = await buildCerfaPdf();
+          const filename =
+            "demande-" + cerfaChoice.replace(/[^a-z0-9]+/gi, "-") + ".pdf";
+          const sujet = `Demande — ${cerfaChoice} — ${f.prenom} ${f.nom}`;
+          const corps = `Bonjour,\n\nVeuillez trouver ma demande relative à : ${cerfaChoice}.\n\nNom et prénom : ${f.prenom} ${f.nom}\nDate de naissance : ${f.naissance}\nAdresse : ${f.adresse}\nTéléphone : ${f.tel}\nE-mail : ${f.email}\n\nObjet :\n${f.objet}\n\nCordialement,\n${f.prenom} ${f.nom}`;
+          // 1) Envoi AUTOMATIQUE côté serveur (si configuré)
+          let sent = false;
+          try {
+            const r = await fetch("/api/cerfa/send", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                subject: sujet,
+                text: corps,
+                pdfBase64: bytesToB64(bytes),
+                filename,
+                replyTo: f.email,
+                organisme: cerfaOrg,
+                demarche: cerfaChoice,
+              }),
+            }).then((r) => r.json());
+            sent = !!r.ok;
+            var org = r.organisme;
+            var ref = r.ref;
+          } catch {}
+          if (sent) {
+            const orgTxt =
+              org && org.nom
+                ? ` à <b>${org.nom.replace(/</g, "&lt;")}</b>${org.email ? " (" + org.email.replace(/</g, "&lt;") + ")" : ""}`
+                : " à l'organisme compétent";
+            const refTxt = ref
+              ? ` Référence de suivi : <b>${String(ref).replace(/</g, "&lt;")}</b>.`
+              : "";
+            cfOk(
+              `✅ Votre demande a été <b>envoyée directement</b>${orgTxt} (document en pièce jointe).${refTxt}`,
+            );
+          } else {
+            // 2) Repli : téléchargement du PDF + e-mail pré-rempli à joindre
+            telechargerPdf(bytes, filename);
+            cfOk(
+              "✅ PDF téléchargé. Votre e-mail va s'ouvrir — <b>joignez le PDF</b> puis envoyez.",
+            );
+            location.href = `mailto:${CERFA_DEST}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(corps)}`;
+          }
+        } catch (e) {
+          console.warn("[CERFA mail]", e);
+          cfOk("Une erreur est survenue, réessayez.", "red");
+        }
+        btn.disabled = false;
+        btn.textContent = "✉️ Envoyer";
+      }
+      window.envoyerCerfaMail = envoyerCerfaMail;
+
+      // ===== Autocomplétion d'adresse : Base Adresse Nationale (api-adresse.data.gouv.fr) =====
+      function attachBAN(input, onPick) {
+        if (!input) return;
+        input.setAttribute("autocomplete", "off");
+        let box = null,
+          timer = null,
+          feats = [];
+        const close = () => {
+          if (box) {
+            box.remove();
+            box = null;
+          }
+        };
+        const place = () => {
+          const r = input.getBoundingClientRect();
+          box.style.left = r.left + window.scrollX + "px";
+          box.style.top = r.bottom + window.scrollY + "px";
+          box.style.width = r.width + "px";
+        };
+        input.addEventListener("input", () => {
+          clearTimeout(timer);
+          const q = input.value.trim();
+          if (q.length < 4) {
+            close();
+            return;
+          }
+          timer = setTimeout(async () => {
+            try {
+              const d = await fetch(
+                "https://api-adresse.data.gouv.fr/search/?limit=5&q=" +
+                  encodeURIComponent(q),
+              ).then((r) => r.json());
+              feats = d.features || [];
+              if (!feats.length) {
+                close();
+                return;
+              }
+              if (!box) {
+                box = document.createElement("div");
+                box.className = "ban-box";
+                document.body.appendChild(box);
+              }
+              place();
+              box.innerHTML = feats
+                .map(
+                  (f, i) =>
+                    `<div class="ban-item" data-i="${i}">${f.properties.label.replace(/</g, "&lt;")}</div>`,
+                )
+                .join("");
+              box.querySelectorAll(".ban-item").forEach((el) => {
+                el.onclick = () => {
+                  const f = feats[+el.dataset.i];
+                  input.value = f.properties.label;
+                  if (onPick)
+                    onPick({
+                      label: f.properties.label,
+                      lat: f.geometry.coordinates[1],
+                      lng: f.geometry.coordinates[0],
+                    });
+                  close();
+                };
+              });
+            } catch {
+              close();
+            }
+          }, 250);
+        });
+        input.addEventListener("blur", () => setTimeout(close, 200));
+      }
+      attachBAN(document.getElementById("cf-adresse"));
+      attachBAN(document.getElementById("sg-adresse"), (a) => {
+        sgLat = a.lat;
+        sgLng = a.lng;
+        if (typeof sgMaj === "function") sgMaj();
+      });
+
+      // ===== Signaler un problème : photo + géoloc → e-mail à la mairie =====
+      const SG_CATS = [
+        "Voirie / chaussée",
+        "Dépôt sauvage / déchets",
+        "Éclairage public",
+        "Espaces verts",
+        "Propreté",
+        "Autre",
+      ];
+      let sgCat = SG_CATS[0],
+        sgPhotoData = null,
+        sgLat = null,
+        sgLng = null;
+      const sgcats = document.getElementById("sg-cats");
+      if (sgcats)
+        sgcats.innerHTML = SG_CATS.map(
+          (c, i) =>
+            `<button type="button" class="parti-cat${i === 0 ? " on" : ""}" onclick="sgChoisirCat(this, ${JSON.stringify(
+              c,
+            ).replace(/"/g, "&quot;")})">${c}</button>`,
+        ).join("");
+      function sgChoisirCat(el, c) {
+        sgCat = c;
+        sgcats
+          .querySelectorAll(".parti-cat")
+          .forEach((b) => b.classList.remove("on"));
+        el.classList.add("on");
+      }
+      window.sgChoisirCat = sgChoisirCat;
+      function sgMaj() {
+        const m = document.getElementById("sg-meta");
+        const bits = [];
+        if (sgPhotoData) bits.push("📷 photo ajoutée");
+        if (sgLat != null) bits.push("📍 position captée");
+        m.textContent = bits.join("  ·  ");
+      }
+      function sgChoisirPhoto(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const max = 1280;
+            let w = img.width,
+              h = img.height;
+            if (w > max || h > max) {
+              const r = Math.min(max / w, max / h);
+              w = Math.round(w * r);
+              h = Math.round(h * r);
+            }
+            const c = document.createElement("canvas");
+            c.width = w;
+            c.height = h;
+            c.getContext("2d").drawImage(img, 0, 0, w, h);
+            sgPhotoData = c.toDataURL("image/jpeg", 0.82);
+            const pv = document.getElementById("sg-preview");
+            pv.src = sgPhotoData;
+            pv.hidden = false;
+            sgMaj();
+            sgAnalyser(); // Léa regarde la photo
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+      window.sgChoisirPhoto = sgChoisirPhoto;
+      // Léa analyse la photo : auto-catégorie + brouillon de description.
+      async function sgAnalyser() {
+        if (!sgPhotoData) return;
+        const m = document.getElementById("sg-meta");
+        const before = m.textContent;
+        m.textContent = "✨ Léa regarde la photo…";
+        try {
+          const r = await fetch("/api/vision", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ imageBase64: sgPhotoData }),
+          }).then((r) => r.json());
+          if (r.categorie) {
+            const btn = [...sgcats.querySelectorAll(".parti-cat")].find(
+              (b) => b.textContent.trim() === r.categorie.trim(),
+            );
+            if (btn) sgChoisirCat(btn, r.categorie.trim());
+          }
+          const desc = document.getElementById("sg-desc");
+          if (r.description && !desc.value.trim()) desc.value = r.description;
+          sgMaj();
+          if (r.description)
+            m.textContent =
+              "✨ Léa a analysé la photo — vérifiez et complétez si besoin.";
+        } catch {
+          m.textContent = before;
+        }
+      }
+      function sgPosition() {
+        const m = document.getElementById("sg-meta");
+        if (!navigator.geolocation) {
+          m.textContent = "Géolocalisation indisponible.";
+          return;
+        }
+        m.textContent = "Localisation…";
+        navigator.geolocation.getCurrentPosition(
+          (p) => {
+            sgLat = p.coords.latitude;
+            sgLng = p.coords.longitude;
+            sgMaj();
+          },
+          () => {
+            m.textContent =
+              "Position refusée (vous pouvez la décrire à la main).";
+          },
+          { enableHighAccuracy: true, timeout: 8000 },
+        );
+      }
+      window.sgPosition = sgPosition;
+      function sgMsg(html, color) {
+        const ok = document.getElementById("sg-ok");
+        ok.hidden = false;
+        ok.style.background =
+          color === "red" ? "rgba(200,120,120,.12)" : "rgba(120,180,120,.12)";
+        ok.style.borderColor =
+          color === "red" ? "rgba(200,120,120,.4)" : "rgba(120,180,120,.35)";
+        ok.style.color = color === "red" ? "#e8c9c9" : "#cfe6cf";
+        ok.innerHTML = html;
+      }
+      async function sgEnvoyer() {
+        const desc = document.getElementById("sg-desc").value.trim();
+        if (desc.length < 4) {
+          sgMsg(
+            "Merci de décrire le problème (au moins quelques mots).",
+            "red",
+          );
+          return;
+        }
+        const btn = document.getElementById("sg-send");
+        btn.disabled = true;
+        btn.textContent = "Envoi…";
+        try {
+          const r = await fetch("/api/signalement", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              categorie: sgCat,
+              description: desc,
+              lat: sgLat,
+              lng: sgLng,
+              photoBase64: sgPhotoData,
+              contact: document.getElementById("sg-contact").value.trim(),
+            }),
+          }).then((r) => r.json());
+          if (!r.ok) throw new Error(r.reason || "");
+          sgMsg(
+            `✅ Signalement transmis à la mairie. Votre numéro de suivi : <b>${r.ref}</b>.`,
+          );
+          document.getElementById("sg-desc").value = "";
+          document.getElementById("sg-contact").value = "";
+          document.getElementById("sg-preview").hidden = true;
+          sgPhotoData = null;
+          sgLat = null;
+          sgLng = null;
+          document.getElementById("sg-meta").textContent = "";
+        } catch (e) {
+          sgMsg("Une erreur est survenue, réessayez.", "red");
+        }
+        btn.disabled = false;
+        btn.textContent = "Envoyer le signalement";
+      }
+      window.sgEnvoyer = sgEnvoyer;
+
+      // ===== Alertes : abonnement e-mail (multi-types) =====
+      const AL_TYPES = ["Inondation", "Travaux", "Eau", "Météo", "Toutes"];
+      const alSel = new Set(["Toutes"]);
+      const alcats = document.getElementById("al-cats");
+      function alRender() {
+        if (!alcats) return;
+        alcats.innerHTML = AL_TYPES.map(
+          (c) =>
+            `<button type="button" class="parti-cat${alSel.has(c) ? " on" : ""}" onclick="alToggle(${JSON.stringify(
+              c,
+            ).replace(/"/g, "&quot;")})">${c}</button>`,
+        ).join("");
+      }
+      function alToggle(c) {
+        if (c === "Toutes") {
+          alSel.clear();
+          alSel.add("Toutes");
+        } else {
+          alSel.delete("Toutes");
+          if (alSel.has(c)) alSel.delete(c);
+          else alSel.add(c);
+          if (!alSel.size) alSel.add("Toutes");
+        }
+        alRender();
+      }
+      window.alToggle = alToggle;
+      alRender();
+      async function alAbonner() {
+        const email = document.getElementById("al-email").value.trim();
+        const ok = document.getElementById("al-ok");
+        const show = (html, red) => {
+          ok.hidden = false;
+          ok.style.background = red
+            ? "rgba(200,120,120,.12)"
+            : "rgba(120,180,120,.12)";
+          ok.style.borderColor = red
+            ? "rgba(200,120,120,.4)"
+            : "rgba(120,180,120,.35)";
+          ok.style.color = red ? "#e8c9c9" : "#cfe6cf";
+          ok.innerHTML = html;
+        };
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+          show("Merci d'entrer un e-mail valide.", true);
+          return;
+        }
+        const btn = document.getElementById("al-send");
+        btn.disabled = true;
+        btn.textContent = "…";
+        try {
+          const r = await fetch("/api/alertes/subscribe", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, types: [...alSel] }),
+          }).then((r) => r.json());
+          if (!r.ok) throw new Error(r.reason || "");
+          show(
+            "✅ Vous êtes abonné aux alertes de la ville. Vous pourrez vous désinscrire depuis n'importe quel e-mail reçu.",
+          );
+          document.getElementById("al-email").value = "";
+        } catch (e) {
+          show("Une erreur est survenue, réessayez.", true);
+        }
+        btn.disabled = false;
+        btn.textContent = "M'abonner";
+      }
+      window.alAbonner = alAbonner;
+
+      // ===== Prise de rendez-vous en mairie =====
+      const RV_SERVICES = [
+        "État civil",
+        "Urbanisme",
+        "CCAS / social",
+        "Accueil général",
+      ];
+      let rvService = RV_SERVICES[0],
+        rvTime = null;
+      const rvcats = document.getElementById("rv-services");
+      const rvDateEl = document.getElementById("rv-date");
+      if (rvDateEl) {
+        const today = new Date().toISOString().slice(0, 10);
+        rvDateEl.min = today;
+        rvDateEl.value = today;
+        rvDateEl.addEventListener("change", rvChargerCreneaux);
+      }
+      function rvRenderCats() {
+        if (!rvcats) return;
+        rvcats.innerHTML = RV_SERVICES.map(
+          (c, i) =>
+            `<button type="button" class="parti-cat${i === 0 ? " on" : ""}" onclick="rvChoisirService(this, ${JSON.stringify(
+              c,
+            ).replace(/"/g, "&quot;")})">${c}</button>`,
+        ).join("");
+      }
+      function rvChoisirService(el, c) {
+        rvService = c;
+        rvcats
+          .querySelectorAll(".parti-cat")
+          .forEach((b) => b.classList.remove("on"));
+        el.classList.add("on");
+        rvChargerCreneaux();
+      }
+      window.rvChoisirService = rvChoisirService;
+      function rvMajChoix() {
+        document.getElementById("rv-choix").textContent = rvTime
+          ? `Créneau : ${rvDateEl.value} à ${rvTime}`
+          : "Aucun créneau sélectionné";
+      }
+      async function rvChargerCreneaux() {
+        rvTime = null;
+        rvMajChoix();
+        const box = document.getElementById("rv-slots");
+        const hint = document.getElementById("rv-hint");
+        const date = rvDateEl.value;
+        if (!date) return;
+        box.innerHTML = "";
+        hint.textContent = "Recherche des créneaux…";
+        try {
+          const d = await fetch(
+            `/api/rdv/slots?date=${encodeURIComponent(date)}&service=${encodeURIComponent(rvService)}`,
+          ).then((r) => r.json());
+          if (!d.slots || !d.slots.length) {
+            hint.textContent =
+              "Aucun créneau ce jour (essayez un autre jour ; samedi = état civil uniquement).";
+            return;
+          }
+          hint.textContent = "Choisissez un créneau :";
+          box.innerHTML = d.slots
+            .map(
+              (s) =>
+                `<button type="button" class="rv-slot" onclick="rvChoisirCreneau(this, '${s}')">${s}</button>`,
+            )
+            .join("");
+        } catch {
+          hint.textContent = "Créneaux indisponibles, réessayez.";
+        }
+      }
+      window.rvChargerCreneaux = rvChargerCreneaux;
+      function rvChoisirCreneau(el, s) {
+        rvTime = s;
+        document
+          .querySelectorAll("#rv-slots .rv-slot")
+          .forEach((b) => b.classList.remove("on"));
+        el.classList.add("on");
+        rvMajChoix();
+      }
+      window.rvChoisirCreneau = rvChoisirCreneau;
+      async function rvConfirmer() {
+        const ok = document.getElementById("rv-ok");
+        const show = (html, red) => {
+          ok.hidden = false;
+          ok.style.background = red
+            ? "rgba(200,120,120,.12)"
+            : "rgba(120,180,120,.12)";
+          ok.style.borderColor = red
+            ? "rgba(200,120,120,.4)"
+            : "rgba(120,180,120,.35)";
+          ok.style.color = red ? "#e8c9c9" : "#cfe6cf";
+          ok.innerHTML = html;
+        };
+        const nom = document.getElementById("rv-nom").value.trim();
+        const email = document.getElementById("rv-email").value.trim();
+        if (!rvTime) {
+          show("Choisissez d'abord un créneau horaire.", true);
+          return;
+        }
+        if (!nom || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+          show("Merci d'indiquer votre nom et un e-mail valide.", true);
+          return;
+        }
+        const btn = document.getElementById("rv-send");
+        btn.disabled = true;
+        btn.textContent = "Réservation…";
+        try {
+          const d = await fetch("/api/rdv/book", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              service: rvService,
+              date: rvDateEl.value,
+              time: rvTime,
+              nom,
+              email,
+              motif: document.getElementById("rv-motif").value.trim(),
+            }),
+          }).then((r) => r.json());
+          if (!d.ok) throw new Error(d.reason || "");
+          show(
+            `✅ Rendez-vous confirmé le <b>${rvDateEl.value} à ${rvTime}</b> (${rvService}). Référence <b>${d.ref}</b> — confirmation envoyée par e-mail.`,
+          );
+          rvTime = null;
+          rvMajChoix();
+          rvChargerCreneaux();
+        } catch (e) {
+          show(
+            "Désolée, ce créneau vient d'être pris. Choisissez-en un autre.",
+            true,
+          );
+          rvChargerCreneaux();
+        }
+        btn.disabled = false;
+        btn.textContent = "Confirmer le RDV";
+      }
+      window.rvConfirmer = rvConfirmer;
+      rvRenderCats();
+      rvChargerCreneaux();
+
+      // Charge un fil web réel (Firecrawl) dans une section donnée
+      async function loadFeed(boxId, sujet, vide, verbe) {
+        const box = document.getElementById(boxId);
+        if (!box) return;
+        try {
+          const j = await fetch(
+            "/api/actus?sujet=" + encodeURIComponent(sujet),
+          ).then((r) => r.json());
+          const items = (j.items || []).filter((i) => i.title);
+          if (!items.length) {
+            box.innerHTML = '<div class="actu-skel">' + vide + "</div>";
+            return;
+          }
+          box.innerHTML = items
+            .slice(0, 6)
+            .map((i) => {
+              let host = "";
+              try {
+                host = new URL(i.url).hostname.replace("www.", "");
+              } catch {}
+              return `<a class="actu" href="${i.url}" target="_blank" rel="noopener">
+  <div class="src">${host || "web"}</div>
+  <h4>${(i.title || "").replace(/</g, "&lt;").slice(0, 90)}</h4>
+  <p>${(i.snippet || "").replace(/</g, "&lt;").slice(0, 160)}…</p>
+  <div class="go">${verbe || "Voir"} →</div></a>`;
+            })
+            .join("");
+        } catch {
+          box.innerHTML = '<div class="actu-skel">' + vide + "</div>";
+        }
+      }
+      loadFeed(
+        "actus",
+        "actualités officielles mairie vie municipale Rive-de-Gier",
+        "Actualités indisponibles pour le moment.",
+        "Lire",
+      );
+      loadFeed(
+        "agenda",
+        "agenda sorties événements concert marché fête exposition spectacle sport Rive-de-Gier",
+        "Agenda indisponible pour le moment.",
+        "Découvrir",
+      );
+
+      // Démarches courantes → ouvrent Léa avec la bonne question
+      const DEM = [
+        {
+          e: "📄",
+          t: "Acte de naissance",
+          s: "copie ou extrait",
+          q: "Comment obtenir un acte de naissance à Rive-de-Gier ?",
+        },
+        {
+          e: "🆔",
+          t: "Carte d'identité / passeport",
+          s: "rendez-vous",
+          q: "Comment faire ma carte d'identité ou mon passeport ?",
+        },
+        {
+          e: "🏫",
+          t: "Inscription scolaire",
+          s: "écoles, périscolaire",
+          q: "Comment inscrire mon enfant à l'école ?",
+        },
+        {
+          e: "🏗️",
+          t: "Urbanisme",
+          s: "permis, PLU",
+          q: "Quelles sont les démarches d'urbanisme à Rive-de-Gier ?",
+        },
+        {
+          e: "🏠",
+          t: "Logement social",
+          s: "demande, aides",
+          q: "Comment faire une demande de logement social ?",
+        },
+        {
+          e: "🕐",
+          t: "Horaires & contact",
+          s: "mairie",
+          q: "Quels sont les horaires et le contact de la mairie ?",
+        },
+      ];
+      document.getElementById("demarches").innerHTML = DEM.map(
+        (d) =>
+          `<div class="dem" onclick="askLea(${JSON.stringify(d.q).replace(/"/g, "&quot;")})">
+  <div class="di">${d.e}</div><div><b>${d.t}</b><span>${d.s}</span></div></div>`,
+      ).join("");
+
+      // Communauté — vie associative & entraide (Léa répond depuis ses sources réelles)
+      const COMMU = [
+        {
+          e: "🤝",
+          t: "Entraide & solidarité",
+          s: "CCAS, aides",
+          q: "Quelles aides et services de solidarité existent à Rive-de-Gier (CCAS, associations) ?",
+        },
+        {
+          e: "🎭",
+          t: "Associations & clubs",
+          s: "sport, culture, loisirs",
+          q: "Quelles associations et clubs (sport, culture, loisirs) y a-t-il à Rive-de-Gier ?",
+        },
+        {
+          e: "🙌",
+          t: "Bénévolat",
+          s: "donner un coup de main",
+          q: "Comment devenir bénévole ou aider près de chez moi à Rive-de-Gier ?",
+        },
+        {
+          e: "🏘️",
+          t: "Vie de quartier",
+          s: "conseils, initiatives",
+          q: "Quels conseils de quartier et initiatives citoyennes existent à Rive-de-Gier ?",
+        },
+        {
+          e: "👵",
+          t: "Seniors & familles",
+          s: "activités, accompagnement",
+          q: "Quelles activités et quel accompagnement pour les seniors et les familles à Rive-de-Gier ?",
+        },
+      ];
+      document.getElementById("communaute").innerHTML =
+        COMMU.map(
+          (d) =>
+            `<div class="dem" onclick="askLea(${JSON.stringify(d.q).replace(/"/g, "&quot;")})">
+  <div class="di">${d.e}</div><div><b>${d.t}</b><span>${d.s}</span></div></div>`,
+        ).join("") +
+        `<div class="dem" onclick="scrollParti()">
+  <div class="di">🌱</div><div><b>Proposer une initiative</b><span>boîte à idées citoyenne</span></div></div>`;
+
+      // Participation citoyenne — contribution anonyme envoyée à la mairie
+      const PARTI_CATS = [
+        "Idée",
+        "Signalement",
+        "Avis sur un projet",
+        "Cadre de vie",
+      ];
+      let partiCat = PARTI_CATS[0];
+      const partiCatsBox = document.getElementById("parti-cats");
+      if (partiCatsBox) {
+        partiCatsBox.innerHTML = PARTI_CATS.map(
+          (c, i) =>
+            `<button type="button" class="parti-cat${i === 0 ? " on" : ""}" onclick="choisirCat(this, ${JSON.stringify(
+              c,
+            ).replace(/"/g, "&quot;")})">${c}</button>`,
+        ).join("");
+      }
+      function choisirCat(el, c) {
+        partiCat = c;
+        document
+          .querySelectorAll(".parti-cat")
+          .forEach((b) => b.classList.remove("on"));
+        el.classList.add("on");
+      }
+      window.choisirCat = choisirCat;
+      async function envoyerParticipation() {
+        const ta = document.getElementById("parti-msg");
+        const btn = document.getElementById("parti-send");
+        const ok = document.getElementById("parti-ok");
+        const message = (ta.value || "").trim();
+        if (message.length < 4) {
+          ta.focus();
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = "Envoi…";
+        try {
+          const r = await fetch("/api/participation", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message, categorie: partiCat, lang }),
+          }).then((r) => r.json());
+          if (!r.ok) throw new Error(r.error || "");
+          ta.value = "";
+          ok.hidden = false;
+          btn.textContent = "Envoyé ✓";
+          setTimeout(() => {
+            btn.disabled = false;
+            btn.textContent = "Envoyer à la mairie";
+          }, 2500);
+        } catch {
+          btn.disabled = false;
+          btn.textContent = "Réessayer";
+        }
+      }
+      window.envoyerParticipation = envoyerParticipation;
+
+      // Toutes les langues du monde proposées dans le sélecteur
+      const LANGS = {
+        fr: "Français",
+        en: "English",
+        es: "Español",
+        it: "Italiano",
+        de: "Deutsch",
+        pt: "Português",
+        nl: "Nederlands",
+        pl: "Polski",
+        ro: "Română",
+        el: "Ελληνικά",
+        sv: "Svenska",
+        no: "Norsk",
+        da: "Dansk",
+        fi: "Suomi",
+        cs: "Čeština",
+        sk: "Slovenčina",
+        hu: "Magyar",
+        uk: "Українська",
+        ru: "Русский",
+        bg: "Български",
+        hr: "Hrvatski",
+        sr: "Српски",
+        sl: "Slovenščina",
+        lt: "Lietuvių",
+        lv: "Latviešu",
+        et: "Eesti",
+        ga: "Gaeilge",
+        ca: "Català",
+        eu: "Euskara",
+        gl: "Galego",
+        is: "Íslenska",
+        sq: "Shqip",
+        mk: "Македонски",
+        be: "Беларуская",
+        ar: "العربية",
+        he: "עברית",
+        tr: "Türkçe",
+        fa: "فارسی",
+        ku: "Kurdî",
+        ps: "پښتو",
+        az: "Azərbaycan",
+        hy: "Հայերեն",
+        ka: "ქართული",
+        kk: "Қазақша",
+        uz: "Oʻzbek",
+        tg: "Тоҷикӣ",
+        hi: "हिन्दी",
+        ur: "اردو",
+        bn: "বাংলা",
+        pa: "ਪੰਜਾਬੀ",
+        ta: "தமிழ்",
+        te: "తెలుగు",
+        mr: "मराठी",
+        gu: "ગુજરાતી",
+        kn: "ಕನ್ನಡ",
+        ml: "മലയാളം",
+        si: "සිංහල",
+        ne: "नेपाली",
+        zh: "中文",
+        yue: "粵語",
+        ja: "日本語",
+        ko: "한국어",
+        vi: "Tiếng Việt",
+        th: "ไทย",
+        id: "Indonesia",
+        ms: "Melayu",
+        tl: "Filipino",
+        my: "မြန်မာ",
+        km: "ខ្មែរ",
+        lo: "ລາວ",
+        mn: "Монгол",
+        sw: "Kiswahili",
+        am: "አማርኛ",
+        ha: "Hausa",
+        yo: "Yorùbá",
+        ig: "Igbo",
+        zu: "isiZulu",
+        xh: "isiXhosa",
+        af: "Afrikaans",
+        so: "Soomaali",
+        rw: "Kinyarwanda",
+        wo: "Wolof",
+        lg: "Luganda",
+        mg: "Malagasy",
+        ht: "Kreyòl",
+        la: "Latina",
+        eo: "Esperanto",
+      };
+      const langsel = document.getElementById("langsel");
+      langsel.innerHTML = Object.entries(LANGS)
+        .map(
+          ([c, n]) =>
+            `<option value="${c}"${c === "fr" ? " selected" : ""}>${n}</option>`,
+        )
+        .join("");
+      langsel.onchange = () => {
+        lang = langsel.value;
+      };
+
+      const wrap = document.getElementById("chatwrap"),
+        msgs = document.getElementById("msgs"),
+        input = document.getElementById("q");
+      let greeted = false;
+      async function openChat() {
+        wrap.classList.add("open");
+        setTimeout(() => micbtn.focus(), 100);
+        // (avatar 3D retiré — on garde la photo de Léa animée par sa voix, Gemini Live pleine performance)
+        // On attend de savoir si l'avatar vidéo Simli est dispo avant de démarrer.
+        try {
+          await simliReadyP;
+        } catch {}
+        if (!voiceOn && !micbtn.disabled) toggleVoice();
+      }
+      function closeChat() {
+        wrap.classList.remove("open");
+        if (voiceOn) stopVoice();
+        stopSimli();
+      }
+      // Accessibilité : fermer l'assistant avec la touche Échap
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && wrap.classList.contains("open")) closeChat();
+      });
+      function add(cls, txt) {
+        const d = document.createElement("div");
+        d.className = "m " + cls;
+        d.textContent = txt;
+        msgs.appendChild(d);
+        msgs.scrollTop = msgs.scrollHeight;
+        return d;
+      }
+      // Ouvre Léa et pose directement une question (depuis les cartes Démarches)
+      function askLea(q) {
+        openChat();
+        input.value = q;
+        send();
+      }
+      window.askLea = askLea;
+
+      // Suggestions rapides (chips) sous l'avatar
+      const QSUGG = [
+        "Horaires de la mairie",
+        "Acte de naissance",
+        "Les travaux en cours",
+        "Inscrire mon enfant",
+      ];
+      const qsuggEl = document.getElementById("qsugg");
+      if (qsuggEl)
+        qsuggEl.innerHTML = QSUGG.map(
+          (q) => `<button type="button">${q}</button>`,
+        ).join("");
+      qsuggEl?.querySelectorAll("button").forEach((b) => {
+        b.onclick = () => {
+          input.value = b.textContent + " ?";
+          send();
+          qsuggEl.style.display = "none";
+        };
+      });
+      // Léa AGIT depuis le chat : si le message du citoyen correspond à une démarche,
+      // on propose une action (sélectionne la démarche + amène au formulaire). Aucun
+      // envoi : le consentement reste le clic « Envoyer ». Détection déterministe.
+      function preparerDemarche(i) {
+        try {
+          const btn =
+            cpick && cpick.querySelectorAll(".parti-cat")[i];
+          choisirCerfa(btn, i);
+          const sit = document.getElementById("cf-situation");
+          if (sit) sit.scrollIntoView({ behavior: "smooth", block: "center" });
+        } catch (e) {
+          /* no-op */
+        }
+      }
+      function addAction(i) {
+        const lab = (CERFA_DEMARCHES[i] && CERFA_DEMARCHES[i].label) || "";
+        if (!lab) return;
+        const d = document.createElement("div");
+        d.className = "m action";
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = "✋ Préparer : " + lab;
+        b.style.cssText =
+          "background:#b3261e;color:#fff;border:0;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;font-size:13px";
+        b.onclick = () => preparerDemarche(i);
+        d.appendChild(b);
+        msgs.appendChild(d);
+        msgs.scrollTop = msgs.scrollHeight;
+      }
+      let convo = []; // mémoire de la conversation texte (derniers tours)
+      async function send() {
+        const q = input.value.trim();
+        if (!q) return;
+        add("me", q);
+        input.value = "";
+        const t = add("bot", "…");
+        try {
+          const r = await fetch("/api/guide", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              question: q,
+              lang,
+              now: new Date().toLocaleString("fr-FR"),
+              web: true,
+              historique: convo.slice(-6),
+            }),
+          });
+          const j = await r.json();
+          t.remove();
+          const propre = (
+            j.answer || "Erreur : " + JSON.stringify(j.error || j)
+          )
+            .replace(/\*\*/g, "")
+            .replace(/^\s*[*-]\s+/gm, "• ")
+            .replace(/\n{3,}/g, "\n\n")
+            .trim();
+          add("bot", propre);
+          // Si la question correspond à une démarche connue, proposer de la préparer.
+          try {
+            const di =
+              typeof detecterDemarche === "function" ? detecterDemarche(q) : -1;
+            if (di >= 0) addAction(di);
+          } catch (e) {
+            /* no-op */
+          }
+          convo.push(
+            { role: "user", text: q },
+            { role: "assistant", text: propre },
+          );
+          if (convo.length > 12) convo = convo.slice(-12);
+          if (j.sources && j.sources.length) {
+            const s = add("src", "");
+            s.textContent =
+              "Sources : " +
+              j.sources.map((x) => x.split("· ").pop()).join(" · ");
+          }
+        } catch (e) {
+          t.remove();
+          add("bot", "Connexion impossible.");
+        }
+      }
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") send();
+      });
+
+      // ---------- VOIX : Léa (Gemini Live) ----------
+      let voiceOn = false,
+        session = null,
+        micStream = null,
+        micCtx = null,
+        micNode = null,
+        playCtx = null,
+        nextStart = 0,
+        curUserMsg = null,
+        curBotMsg = null,
+        voiceUserText = "", // transcription cumulée de la voix du citoyen (tour courant)
+        GenAI = null,
+        Modality = null;
+      const micbtn = document.getElementById("micbtn");
+      const voicelabel = document.getElementById("voicelabel");
+      const voicehint = document.getElementById("voicehint");
+      const leaState = document.getElementById("lea-state");
+
+      fetch("/api/guide-config")
+        .then((r) => r.json())
+        .then((c) => {
+          if (!c.voiceEnabled) {
+            voicelabel.textContent = "Voix indisponible";
+            voicehint.textContent = "clé Gemini absente";
+            micbtn.disabled = true;
+            micbtn.style.opacity = ".5";
+          }
+        });
+
+      function vstate(label, hint, headerTxt) {
+        voicelabel.textContent = label;
+        voicehint.textContent = hint;
+        if (headerTxt) leaState.textContent = headerTxt;
+      }
+      function b64FromBuf(buf) {
+        let s = "";
+        const b = new Uint8Array(buf);
+        for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+        return btoa(s);
+      }
+      function f32FromB64(b64) {
+        const bin = atob(b64),
+          n = bin.length / 2,
+          out = new Float32Array(n);
+        for (let i = 0; i < n; i++) {
+          let v = bin.charCodeAt(i * 2) | (bin.charCodeAt(i * 2 + 1) << 8);
+          if (v >= 32768) v -= 65536;
+          out[i] = v / 32768;
+        }
+        return out;
+      }
+      let activeSrcs = [];
+      let analyser = null,
+        animRAF = null;
+      function ensurePlayCtx() {
+        if (!playCtx || playCtx.state === "closed") {
+          playCtx = new AudioContext({ sampleRate: 24000 });
+          nextStart = playCtx.currentTime;
+          // Analyseur pour animer Léa au RYTHME RÉEL de sa voix (lip-sync visuel, zéro latence).
+          analyser = playCtx.createAnalyser();
+          analyser.fftSize = 256;
+          analyser.smoothingTimeConstant = 0.75;
+          analyser.connect(playCtx.destination);
+          startMouthAnim();
+        }
+        if (playCtx.state === "suspended") playCtx.resume();
+        return playCtx;
+      }
+      // Boucle d'animation : la photo de Léa "vibre"/pulse selon le volume de sa voix.
+      function startMouthAnim() {
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        const av = document.getElementById("lea-avatar");
+        const loop = () => {
+          animRAF = requestAnimationFrame(loop);
+          if (!analyser || !av) return;
+          analyser.getByteFrequencyData(data);
+          let sum = 0;
+          for (let i = 0; i < data.length; i++) sum += data[i];
+          const amp = sum / data.length / 255; // 0..1
+          const speaking = av.classList.contains("live") && amp > 0.02;
+          const scale = 1 + (speaking ? amp * 0.06 : 0);
+          const glow = speaking ? 8 + amp * 34 : 0;
+          const img = av.querySelector("img");
+          if (img) img.style.transform = `scale(${scale.toFixed(3)})`;
+          av.style.boxShadow = speaking
+            ? `0 0 0 3px rgba(214,95,95,.7), 0 0 ${glow.toFixed(0)}px ${(glow / 2).toFixed(0)}px rgba(214,95,95,.45)`
+            : "";
+        };
+        loop();
+      }
+
+      // ============ AVATAR 3D temps réel (lip-sync sur la voix Gemini) ============
+      let lea3d = null,
+        lea3dLoading = false,
+        jawCur = 0;
+      async function initLea3D() {
+        if (lea3d || lea3dLoading) return;
+        lea3dLoading = true;
+        try {
+          const THREE = await import("three");
+          const { GLTFLoader } =
+            await import("three/addons/loaders/GLTFLoader.js");
+          const canvas = document.getElementById("lea3d");
+          const renderer = new THREE.WebGLRenderer({
+            canvas,
+            alpha: true,
+            antialias: true,
+          });
+          renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+          renderer.outputColorSpace = THREE.SRGBColorSpace;
+          const fit = () => {
+            const r = canvas.parentElement.getBoundingClientRect();
+            renderer.setSize(r.width, r.height, false);
+            if (lea3d) {
+              lea3d.camera.aspect = r.width / r.height;
+              lea3d.camera.updateProjectionMatrix();
+            }
+          };
+          const scene = new THREE.Scene();
+          const camera = new THREE.PerspectiveCamera(20, 1, 0.1, 100);
+          scene.add(new THREE.HemisphereLight(0xffffff, 0x40404a, 2.4));
+          const key = new THREE.DirectionalLight(0xfff2e2, 2.2);
+          key.position.set(0.6, 1.9, 1.4);
+          scene.add(key);
+          const fill = new THREE.DirectionalLight(0xc8a657, 0.7);
+          fill.position.set(-1.2, 1.5, 0.8);
+          scene.add(fill);
+          const gltf = await new GLTFLoader().loadAsync("/lea-avatar.glb");
+          const avatar = gltf.scene;
+          scene.add(avatar);
+          const morphs = [];
+          avatar.traverse((o) => {
+            if (o.isMesh && o.morphTargetDictionary) {
+              o.frustumCulled = false;
+              morphs.push({ mesh: o, dict: o.morphTargetDictionary });
+            }
+          });
+          const head = avatar.getObjectByName("Head");
+          const target = new THREE.Vector3(0, 1.6, 0);
+          if (head) head.getWorldPosition(target);
+          camera.position.set(target.x, target.y + 0.04, target.z + 0.58);
+          camera.lookAt(target.x, target.y, target.z);
+          lea3d = {
+            THREE,
+            renderer,
+            scene,
+            camera,
+            morphs,
+            head,
+            t: 0,
+            blinkT: 2,
+          };
+          fit();
+          addEventListener("resize", fit);
+          document.getElementById("lea3d").style.display = "block";
+          const img = document.querySelector("#lea-avatar img");
+          if (img) img.style.display = "none";
+          animate3d();
+        } catch (e) {
+          console.warn("[Lea3D]", e?.message || e);
+        }
+        lea3dLoading = false;
+      }
+      function setMorph(name, val) {
+        if (!lea3d) return;
+        for (const m of lea3d.morphs) {
+          const i = m.dict[name];
+          if (i !== undefined) m.mesh.morphTargetInfluences[i] = val;
+        }
+      }
+      function animate3d() {
+        if (!lea3d) return;
+        requestAnimationFrame(animate3d);
+        const av = document.getElementById("lea-avatar");
+        let amp = 0;
+        if (analyser && av && av.classList.contains("live")) {
+          const d = new Uint8Array(analyser.frequencyBinCount);
+          analyser.getByteFrequencyData(d);
+          let s = 0;
+          for (let i = 0; i < d.length; i++) s += d[i];
+          amp = s / d.length / 255;
+        }
+        const targetJaw = Math.min(amp * 2.6, 0.8);
+        jawCur += (targetJaw - jawCur) * 0.4;
+        setMorph("jawOpen", jawCur);
+        setMorph("mouthOpen", jawCur * 0.45);
+        setMorph("mouthSmile", 0.14);
+        lea3d.t += 0.016;
+        lea3d.blinkT -= 0.016;
+        if (lea3d.blinkT < 0) lea3d.blinkT = 2.5 + Math.random() * 3.5;
+        const blink =
+          lea3d.blinkT < 0.16
+            ? Math.sin(((0.16 - lea3d.blinkT) / 0.16) * Math.PI)
+            : 0;
+        setMorph("eyeBlinkLeft", blink);
+        setMorph("eyeBlinkRight", blink);
+        if (lea3d.head) {
+          lea3d.head.rotation.y = Math.sin(lea3d.t * 0.5) * 0.045;
+          lea3d.head.rotation.x = Math.sin(lea3d.t * 0.37) * 0.03;
+        }
+        lea3d.renderer.render(lea3d.scene, lea3d.camera);
+      }
+      // Interruption (barge-in) : Léa se tait dès que l'utilisateur parle.
+      function stopAudio() {
+        activeSrcs.forEach((s) => {
+          try {
+            s.stop();
+          } catch {}
+        });
+        activeSrcs = [];
+        if (playCtx) nextStart = playCtx.currentTime;
+      }
+      function playPCM(b64) {
+        ensurePlayCtx();
+        const f = f32FromB64(b64);
+        const buf = playCtx.createBuffer(1, f.length, 24000);
+        buf.copyToChannel(f, 0);
+        const src = playCtx.createBufferSource();
+        src.buffer = buf;
+        // Audio routé via l'analyseur → la photo de Léa s'anime en rythme avec sa voix.
+        src.connect(analyser || playCtx.destination);
+        if (nextStart < playCtx.currentTime) nextStart = playCtx.currentTime;
+        src.start(nextStart);
+        nextStart += buf.duration;
+        activeSrcs.push(src);
+        src.onended = () => {
+          activeSrcs = activeSrcs.filter((x) => x !== src);
+        };
+        vstate("Léa parle…", "elle vous répond", "parle…");
+      }
+
+      // ============ MODE VIDÉO D-ID (Léa parle en vidéo temps réel) ============
+      let didEnabled = false;
+      let did = null; // { streamId, sessionId, pc, dc }
+      let recog = null,
+        didListening = false,
+        leaSpeaking = false,
+        lastBot = "";
+      // Anti-écho : la transcription ressemble-t-elle à ce que Léa vient de dire ?
+      function echoOfLea(t) {
+        if (!lastBot) return false;
+        const a = (t || "").toLowerCase();
+        const wa = new Set(a.split(/\s+/).filter((w) => w.length > 3));
+        if (!wa.size) return false;
+        const wb = lastBot
+          .toLowerCase()
+          .split(/\s+/)
+          .filter((w) => w.length > 3);
+        let common = 0;
+        for (const w of wb) if (wa.has(w)) common++;
+        return common >= Math.max(2, Math.ceil(wa.size * 0.5));
+      }
+      const didReady = Promise.resolve(); // D-ID retiré (remplacé par Simli)
+
+      // ============ MODE VIDÉO SIMLI (lip-sync temps réel sur la voix Gemini Live) ============
+      // Gemini Live produit la VOIX ; Simli anime le visage de Léa à partir de cet audio.
+      let simliEnabled = false;
+      let simli = null,
+        simliReady = false,
+        simliAudioEl = null;
+      // Half-duplex anti-écho : quand Léa parle (mode vidéo Simli), on coupe le micro
+      // vers Gemini pour que sa propre voix (sortie HP → micro) ne la fasse pas s'interrompre.
+      let leaTalking = false,
+        leaTalkTimer = null,
+        // Tant que Léa fait sa PRÉSENTATION (1er tour), on coupe le micro pour
+        // qu'elle ne soit jamais interrompue. Ensuite : full-duplex (barge-in).
+        presentationFaite = false,
+        // Barge-in confirmé : on n'interrompt Léa que si une VRAIE parole (mots
+        // transcrits) arrive dans la fenêtre — un simple écho de HP ne la coupe pas.
+        bargePending = false,
+        bargeTimer = null;
+      const simliReadyP = fetch("/api/simli/enabled")
+        .then((r) => r.json())
+        .then((d) => (simliEnabled = !!d.enabled))
+        .catch(() => {});
+
+      // Rééchantillonneur CONTINU 24 kHz → 16 kHz (état conservé entre les chunks).
+      // Indispensable : rééchantillonner chaque chunk isolément remet la phase à zéro
+      // → clics/discontinuités aux jointures → audio haché ET lèvres fausses.
+      let rsTail = null, // dernier échantillon du chunk précédent (continuité)
+        rsFrac = 0, // position fractionnaire reportée
+        rsPending = []; // file d'échantillons 16 kHz à émettre en trames régulières
+      const RS_FRAME = 1600; // 100 ms à 16 kHz : cadence régulière → lèvres lisses
+      function resetSimliResampler() {
+        rsTail = null;
+        rsFrac = 0;
+        rsPending = [];
+      }
+      function flushSimliFrames(force) {
+        while (rsPending.length >= RS_FRAME) {
+          const f = Int16Array.from(rsPending.splice(0, RS_FRAME));
+          try {
+            simli.sendAudioData(new Uint8Array(f.buffer));
+          } catch {}
+        }
+        if (force && rsPending.length) {
+          const f = Int16Array.from(rsPending.splice(0, rsPending.length));
+          try {
+            simli.sendAudioData(new Uint8Array(f.buffer));
+          } catch {}
+        }
+      }
+      // PCM16 base64 de Gemini (24 kHz) → flux continu 16 kHz lissé → Simli (lip-sync).
+      function feedSimliAudio(b64) {
+        if (!simli || !simliReady) return false;
+        try {
+          const bin = atob(b64);
+          const n = bin.length;
+          const bytes = new Uint8Array(n);
+          for (let i = 0; i < n; i++) bytes[i] = bin.charCodeAt(i);
+          const dv = new DataView(bytes.buffer);
+          const inLen = n >> 1;
+          if (inLen === 0) return true;
+          // buffer = [échantillon d'historique] + nouveaux échantillons (float)
+          const hist = rsTail === null ? 0 : 1;
+          const buf = new Float32Array(hist + inLen);
+          if (hist) buf[0] = rsTail;
+          for (let i = 0; i < inLen; i++)
+            buf[hist + i] = dv.getInt16(i * 2, true);
+          const ratio = 24000 / 16000; // 1.5 échantillon d'entrée par sortie
+          const out = [];
+          let pos = rsFrac; // position fractionnaire dans buf
+          const last = buf.length - 1;
+          while (pos < last) {
+            const i0 = pos | 0;
+            const f = pos - i0;
+            // interpolation linéaire (lissage léger via les voisins déjà inclus)
+            let s = buf[i0] + (buf[i0 + 1] - buf[i0]) * f;
+            if (s > 32767) s = 32767;
+            else if (s < -32768) s = -32768;
+            out.push(s | 0);
+            pos += ratio;
+          }
+          // report d'état : on garde le dernier échantillon comme historique
+          rsTail = buf[last];
+          rsFrac = pos - last; // phase relative au prochain buffer (qui commence par rsTail)
+          // mise en file + émission par trames régulières de 100 ms (lip-sync lisse)
+          for (let i = 0; i < out.length; i++) rsPending.push(out[i]);
+          flushSimliFrames(false);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      async function startSimli() {
+        if (simli) return;
+        resetSimliResampler();
+        try {
+          const d = await fetch("/api/simli/session", { method: "POST" }).then(
+            (r) => r.json(),
+          );
+          if (!d.session_token) throw new Error(d.error || "session Simli KO");
+          const _m = await import("/simli-client.esm.js");
+          const { SimliClient, LogLevel } = _m.default || _m;
+          const vid = document.getElementById("lea-video");
+          simliAudioEl = document.getElementById("lea-audio");
+          if (!simliAudioEl) {
+            simliAudioEl = document.createElement("audio");
+            simliAudioEl.id = "lea-audio";
+            simliAudioEl.autoplay = true;
+            simliAudioEl.setAttribute("playsinline", "");
+            document.body.appendChild(simliAudioEl);
+          }
+          const ice = d.iceServers && d.iceServers.length ? d.iceServers : null;
+          simli = new SimliClient(
+            d.session_token,
+            vid,
+            simliAudioEl,
+            ice,
+            LogLevel.ERROR,
+            ice ? "p2p" : "livekit",
+          );
+          simli.on("error", (m) => console.warn("[SIMLI]", m));
+          simli.on("speaking", () => {
+            document.getElementById("lea-avatar")?.classList.add("live");
+            // Léa parle réellement (audio Simli en cours) → micro coupé (anti-écho).
+            leaTalking = true;
+            clearTimeout(leaTalkTimer);
+          });
+          simli.on("silent", () => {
+            document.getElementById("lea-avatar")?.classList.remove("live");
+            // Léa a fini de parler → rouvrir le micro après que l'écho retombe.
+            clearTimeout(leaTalkTimer);
+            leaTalkTimer = setTimeout(() => (leaTalking = false), 600);
+          });
+          await simli.start();
+          simliReady = true;
+          vid.classList.add("show");
+          const poster = document.getElementById("vidposter");
+          if (poster) poster.style.opacity = "0";
+        } catch (e) {
+          console.warn("[SIMLI start]", e?.message || e);
+          simli = null;
+          simliReady = false;
+        }
+      }
+
+      async function stopSimli() {
+        simliReady = false;
+        if (simli) {
+          try {
+            await simli.stop();
+          } catch {}
+          simli = null;
+        }
+        const v = document.getElementById("lea-video");
+        if (v) v.classList.remove("show");
+        const poster = document.getElementById("vidposter");
+        if (poster) poster.style.opacity = "1";
+      }
+
+      async function startDIDVideo() {
+        vstate("Connexion…", "un instant", "connexion…");
+        const s = await fetch("/api/did/stream", { method: "POST" }).then((r) =>
+          r.json(),
+        );
+        if (!s.id) throw new Error(s.error || "stream D-ID indisponible");
+        const pc = new RTCPeerConnection({ iceServers: s.ice_servers });
+        did = { streamId: s.id, sessionId: s.session_id, pc };
+        pc.ontrack = (e) => {
+          const v = document.getElementById("lea-video");
+          v.srcObject = e.streams[0];
+          v.classList.add("show");
+          v.play?.().catch(() => {});
+          // quand la vidéo a vraiment des images, on masque le poster
+          v.onloadeddata = () => {
+            const poster = document.getElementById("vidposter");
+            if (poster) poster.style.opacity = "0";
+          };
+        };
+        pc.onicecandidate = (e) => {
+          if (e.candidate)
+            fetch("/api/did/ice", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                streamId: did.streamId,
+                session_id: did.sessionId,
+                candidate: e.candidate.candidate,
+                sdpMid: e.candidate.sdpMid,
+                sdpMLineIndex: e.candidate.sdpMLineIndex,
+              }),
+            });
+        };
+        pc.ondatachannel = (e) => {
+          did.dc = e.channel;
+          e.channel.onmessage = (ev) => {
+            const m = String(ev.data || "");
+            if (m.includes("stream/done")) {
+              leaSpeaking = false;
+              if (did) {
+                vstate("À l'écoute…", "parlez maintenant", "à l'écoute…");
+                // délai anti-écho : laisser le son de Léa se dissiper avant de réécouter
+                setTimeout(() => listen(), 800);
+              }
+            } else if (m.includes("stream/started")) {
+              leaSpeaking = true;
+              document.getElementById("lea-avatar")?.classList.add("live");
+              vstate("Léa parle…", "elle vous répond", "parle…");
+            }
+          };
+        };
+        // Accueil dès que la connexion vidéo est RÉELLEMENT établie (plus fiable qu'un timer).
+        let greeted = false;
+        pc.oniceconnectionstatechange = () => {
+          if (
+            !greeted &&
+            (pc.iceConnectionState === "connected" ||
+              pc.iceConnectionState === "completed")
+          ) {
+            greeted = true;
+            vstate("À l'écoute…", "parlez maintenant", "à l'écoute…");
+            didSpeak(
+              "Bonjour, je suis Léa, votre assistante pour la ville de Rive-de-Gié. Comment puis-je vous aider ?",
+            );
+          }
+        };
+        await pc.setRemoteDescription(s.offer);
+        const ans = await pc.createAnswer();
+        await pc.setLocalDescription(ans);
+        await fetch("/api/did/sdp", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            streamId: did.streamId,
+            session_id: did.sessionId,
+            answer: ans,
+          }),
+        });
+        voiceOn = true;
+        micbtn.classList.add("live");
+        // (l'accueil se déclenche sur oniceconnectionstatechange = connexion établie)
+      }
+
+      function listen() {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR || didListening || !did || leaSpeaking) return; // pas pendant que Léa parle
+        recog = new SR();
+        recog.lang = lang === "fr" ? "fr-FR" : lang;
+        recog.continuous = false;
+        recog.interimResults = false;
+        recog.onresult = (e) => {
+          const t = (e.results[0][0].transcript || "").trim();
+          // ignorer si Léa parle, si c'est son propre écho, ou un fragment trop court
+          if (!t || leaSpeaking || t.length < 3 || echoOfLea(t)) {
+            didListening = false;
+            if (!leaSpeaking) setTimeout(() => listen(), 300);
+            return;
+          }
+          askAndSpeak(t);
+        };
+        recog.onend = () => {
+          didListening = false;
+        };
+        recog.onerror = () => {
+          didListening = false;
+        };
+        try {
+          recog.start();
+          didListening = true;
+        } catch {}
+      }
+
+      async function askAndSpeak(question) {
+        try {
+          recog && recog.abort();
+        } catch {}
+        didListening = false;
+        leaSpeaking = true; // verrou : on n'écoute plus jusqu'à ce qu'elle ait fini
+        add("me", question);
+        vstate("Léa réfléchit…", "un instant", "réfléchit…");
+        let answer = "Je n'ai pas bien compris, pouvez-vous reformuler ?";
+        try {
+          const r = await fetch("/api/guide", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ question, lang }),
+          }).then((r) => r.json());
+          if (r.answer) answer = r.answer;
+        } catch {}
+        lastBot = answer;
+        add("bot", answer);
+        await didSpeak(answer);
+      }
+
+      async function didSpeak(text) {
+        if (!did) return;
+        leaSpeaking = true;
+        lastBot = text;
+        try {
+          await fetch("/api/did/talk", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              streamId: did.streamId,
+              session_id: did.sessionId,
+              text,
+            }),
+          });
+        } catch {}
+      }
+
+      async function stopDID() {
+        document.getElementById("lea-avatar")?.classList.remove("live");
+        try {
+          recog && recog.abort();
+        } catch {}
+        if (did) {
+          const d = did;
+          did = null;
+          try {
+            await fetch("/api/did/close", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                streamId: d.streamId,
+                session_id: d.sessionId,
+              }),
+            });
+          } catch {}
+          try {
+            d.pc.close();
+          } catch {}
+        }
+        didListening = false;
+        voiceOn = false;
+        micbtn.classList.remove("live");
+        const v = document.getElementById("lea-video");
+        if (v) {
+          v.classList.remove("show");
+          v.srcObject = null;
+        }
+        const poster = document.getElementById("vidposter");
+        if (poster) poster.style.opacity = "1";
+      }
+
+      async function toggleVoice() {
+        if (voiceOn) return stopVoice();
+        // Avatar vidéo Simli : démarré en parallèle, il anime le visage de Léa
+        // à partir de la voix produite par Gemini Live (lip-sync temps réel).
+        if (simliEnabled && !simli) startSimli();
+        try {
+          // Réveille l'audio MAINTENANT (dans le geste utilisateur) pour que le son sorte.
+          ensurePlayCtx();
+          vstate("Connexion…", "un instant", "connexion…");
+          if (!GenAI) {
+            const mod = await import("https://esm.sh/@google/genai@2.9.0");
+            GenAI = mod.GoogleGenAI;
+            Modality = mod.Modality;
+          }
+          const t = await fetch("/api/voice-token", { method: "POST" }).then(
+            (r) => r.json(),
+          );
+          if (t.error) {
+            vstate(
+              "Parler à Léa",
+              "erreur : " + t.error,
+              "assistante de Rive-de-Gier",
+            );
+            return;
+          }
+          // v1alpha DOIT passer par httpOptions (sinon la WebSocket Live se connecte en v1main → modèle introuvable)
+          const ai = new GenAI({
+            apiKey: t.token,
+            httpOptions: { apiVersion: "v1alpha" },
+          });
+          session = await ai.live.connect({
+            model: t.model,
+            config: {
+              responseModalities: [Modality.AUDIO],
+              inputAudioTranscription: {},
+              outputAudioTranscription: {},
+            },
+            callbacks: {
+              onopen: () => {
+                voiceOn = true;
+                micbtn.classList.add("live");
+                document.getElementById("lea-avatar")?.classList.add("live");
+                vstate("À l'écoute…", "parlez maintenant", "à l'écoute…");
+                // Léa accueille la personne d'elle-même, à la voix (différé : session assignée)
+                if (!greeted) {
+                  greeted = true;
+                  // Protéger la présentation dès le départ : micro coupé tant qu'elle
+                  // n'a pas fini de se présenter (rouvert à son turnComplete).
+                  presentationFaite = false;
+                  leaTalking = true;
+                  const greet = () => {
+                    try {
+                      session.sendClientContent({
+                        turns: [
+                          {
+                            role: "user",
+                            parts: [
+                              {
+                                text: "[CONSIGNE — ne pas lire ce texte à voix haute] Une personne vient d'ouvrir l'assistant. Accueille-la chaleureusement en une seule phrase : présente-toi comme Léa, l'assistante de la ville de Rive-de-Gier, et demande comment tu peux l'aider.",
+                              },
+                            ],
+                          },
+                        ],
+                        turnComplete: true,
+                      });
+                    } catch (e) {
+                      console.warn("[LEA greet]", e?.message || e);
+                    }
+                  };
+                  // Attendre que l'avatar Simli soit connecté pour que l'accueil
+                  // soit ANIMÉ (lip-sync). Repli : on accueille quand même au bout de 9 s.
+                  let waited = 0;
+                  const waitSimli = () => {
+                    if (simliReady || !simliEnabled || waited >= 9000)
+                      return greet();
+                    waited += 250;
+                    setTimeout(waitSimli, 250);
+                  };
+                  setTimeout(waitSimli, 300);
+                }
+              },
+              onmessage: async (m) => {
+                const sc = m.serverContent;
+                // Ce que Léa dit (transcription de sortie) → sert de référence anti-écho.
+                if (sc?.outputTranscription?.text)
+                  lastBot = (lastBot + " " + sc.outputTranscription.text).slice(
+                    -500,
+                  );
+                // Transcription de la voix du citoyen : accumulée (détection démarche)
+                // ET utilisée pour CONFIRMER une vraie interruption.
+                if (sc?.inputTranscription?.text) {
+                  voiceUserText += sc.inputTranscription.text;
+                  const vt = voiceUserText.trim();
+                  // Vraie parole (≥ 4 car., pas l'écho de Léa) → on confirme le barge-in.
+                  if (
+                    bargePending &&
+                    presentationFaite &&
+                    vt.length >= 4 &&
+                    !echoOfLea(vt)
+                  ) {
+                    bargePending = false;
+                    clearTimeout(bargeTimer);
+                    stopAudio();
+                    if (simli) {
+                      try {
+                        simli.ClearBuffer();
+                      } catch {}
+                    }
+                    if (voiceOn)
+                      vstate("À l'écoute…", "parlez maintenant", "à l'écoute…");
+                  }
+                }
+                // Barge-in : Gemini signale une interruption, mais on NE COUPE PAS
+                // tout de suite — on attend une vraie transcription utilisateur
+                // (ci-dessus) pendant 1,5 s. Un simple écho de HP n'a pas de mots
+                // reconnus → Léa continue sa phrase sans se couper toute seule.
+                if (sc?.interrupted && presentationFaite) {
+                  bargePending = true;
+                  clearTimeout(bargeTimer);
+                  bargeTimer = setTimeout(() => (bargePending = false), 1500);
+                }
+                // L'audio de Léa anime le visage Simli (lip-sync) ; sinon lecture directe.
+                if (m.data) {
+                  // PENDANT LA PRÉSENTATION : micro coupé → elle finit sans être coupée.
+                  // APRÈS : micro OUVERT pendant qu'elle parle → l'utilisateur peut
+                  // l'interrompre en parlant (barge-in). Casque recommandé (sinon son
+                  // écho peut la couper). L'annulation d'écho navigateur est activée.
+                  if (!presentationFaite) {
+                    leaTalking = true;
+                    clearTimeout(leaTalkTimer);
+                    leaTalkTimer = setTimeout(() => (leaTalking = false), 20000);
+                  }
+                  if (!feedSimliAudio(m.data)) playPCM(m.data);
+                }
+                // Léa cherche (base ville en RAG, ou web) pendant la conversation
+                if (m.toolCall?.functionCalls?.length) {
+                  vstate("Léa cherche…", "un instant", "cherche…");
+                  for (const fc of m.toolCall.functionCalls) {
+                    let resultats = "Aucun résultat.";
+                    const endpoint =
+                      fc.name === "chercher_info_ville"
+                        ? "/api/ville-search"
+                        : "/api/web-search";
+                    try {
+                      const r = await fetch(endpoint, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                          requete: fc.args?.requete || "",
+                        }),
+                      });
+                      resultats = (await r.json()).resultats || resultats;
+                    } catch (e) {
+                      resultats = "Recherche indisponible.";
+                    }
+                    session.sendToolResponse({
+                      functionResponses: [
+                        { id: fc.id, name: fc.name, response: { resultats } },
+                      ],
+                    });
+                  }
+                }
+                if (sc?.turnComplete) {
+                  if (simli) flushSimliFrames(true); // dernière trame partielle
+                  // Fin de la PRÉSENTATION : rouvrir le micro quand son audio a fini de
+                  // jouer, puis passer en mode conversation full-duplex (barge-in actif).
+                  if (!presentationFaite) {
+                    clearTimeout(leaTalkTimer);
+                    let resteMs = 600;
+                    try {
+                      if (playCtx && nextStart > playCtx.currentTime)
+                        resteMs = Math.max(
+                          600,
+                          Math.round((nextStart - playCtx.currentTime) * 1000) + 250,
+                        );
+                    } catch (e) {
+                      /* ignore */
+                    }
+                    leaTalkTimer = setTimeout(() => {
+                      leaTalking = false;
+                      presentationFaite = true;
+                    }, resteMs);
+                  }
+                  bargePending = false;
+                  clearTimeout(bargeTimer);
+                  // Si le citoyen a énoncé une démarche à voix haute → proposer de la préparer.
+                  try {
+                    const vt = voiceUserText.trim();
+                    voiceUserText = "";
+                    if (
+                      vt.length > 3 &&
+                      !echoOfLea(vt) &&
+                      typeof detecterDemarche === "function"
+                    ) {
+                      const di = detecterDemarche(vt);
+                      if (di >= 0) addAction(di);
+                    }
+                  } catch (e) {
+                    /* no-op */
+                  }
+                  if (voiceOn)
+                    vstate("À l'écoute…", "parlez maintenant", "à l'écoute…");
+                }
+              },
+              onerror: (e) => {
+                console.error("[LEA onerror]", e?.message || e, e);
+                vstate(
+                  "Parler à Léa",
+                  "erreur : " + (e?.message || "voix"),
+                  "assistante de Rive-de-Gier",
+                );
+              },
+              onclose: (e) => {
+                console.warn("[LEA onclose]", e?.reason || e?.code || "", e);
+                if (voiceOn) stopVoice();
+              },
+            },
+          });
+          console.log("[LEA] live.connect resolved");
+          await startMic();
+        } catch (e) {
+          console.error("[LEA catch]", e?.message || e, e);
+          vstate(
+            "Parler à Léa",
+            "erreur : " + (e?.message || "connexion"),
+            "assistante de Rive-de-Gier",
+          );
+          stopVoice();
+        }
+      }
+
+      async function startMic() {
+        // Débruitage : suppression du bruit de fond, de l'écho, et gain automatique.
+        micStream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true,
+            channelCount: 1,
+          },
+        });
+        micCtx = new AudioContext({ sampleRate: 16000 });
+        await micCtx.audioWorklet.addModule("/audio-processor.js");
+        const srcNode = micCtx.createMediaStreamSource(micStream);
+        micNode = new AudioWorkletNode(micCtx, "audio-recorder-worklet");
+        micNode.port.onmessage = (e) => {
+          // Half-duplex : ne pas envoyer le micro tant que Léa parle (anti-écho Simli).
+          if (session && !leaTalking)
+            session.sendRealtimeInput({
+              media: {
+                data: b64FromBuf(e.data.int16),
+                mimeType: "audio/pcm;rate=16000",
+              },
+            });
+        };
+        srcNode.connect(micNode);
+      }
+
+      function stopVoice() {
+        voiceOn = false;
+        clearTimeout(leaTalkTimer);
+        clearTimeout(bargeTimer);
+        leaTalking = false;
+        bargePending = false;
+        presentationFaite = false; // la prochaine session reprotège la présentation
+        micbtn.classList.remove("live");
+        document.getElementById("lea-avatar")?.classList.remove("live");
+        vstate(
+          "Parler à Léa",
+          "appuyez et parlez",
+          "assistante de Rive-de-Gier",
+        );
+        try {
+          session?.close();
+        } catch {}
+        session = null;
+        micStream?.getTracks().forEach((t) => t.stop());
+        micNode?.disconnect();
+        micCtx?.close();
+        micCtx = null;
+        stopSimli();
+      }
+      window.toggleVoice = toggleVoice;
+    </script>
+  </body>
+</html>

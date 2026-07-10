@@ -1,0 +1,16 @@
+{
+  "name": "oni-demo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Démo ONI — assistant IA souverain pour la mairie de Rive-de-Gier (RAG 100% local via Ollama)",
+  "scripts": {
+    "ingest": "node ingest.mjs",
+    "start": "node server.mjs",
+    "health": "curl -s http://localhost:7800/api/health"
+  },
+  "dependencies": {
+    "@google/genai": "^2.9.0",
+    "nodemailer": "^6.9.16"
+  }
+}

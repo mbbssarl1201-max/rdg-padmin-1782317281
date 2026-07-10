@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0"
+    />
+    <title>Assistant de la Ville de Rive-de-Gier · ONI</title>
+    <style>
+      :root {
+        --navy: #1b2638;
+        --navy2: #24324a;
+        --gold: #c2a14d;
+        --green: #2f5d4f;
+        --line: #e3e2dc;
+        --bg: #eef0f3;
+        --ink: #1f2733;
+      }
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      body {
+        font-family:
+          -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        display: flex;
+        justify-content: center;
+      }
+      .phone {
+        width: 100%;
+        max-width: 440px;
+        height: 100dvh;
+        background: #fff;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 0 40px rgba(0, 0, 0, 0.15);
+      }
+
+      header {
+        background: var(--navy);
+        color: #fff;
+        padding: 14px 16px 12px;
+      }
+      .brandline {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .logo {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, var(--gold), #9c7e34);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        color: var(--navy);
+        font-size: 16px;
+      }
+      header h1 {
+        font-size: 15px;
+        margin: 0;
+        font-weight: 700;
+        line-height: 1.2;
+      }
+      header .sub {
+        font-size: 11px;
+        color: #aeb6c2;
+        margin-top: 1px;
+      }
+      .badge {
+        margin-left: auto;
+        font-size: 9px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--gold);
+        border: 1px solid rgba(194, 161, 77, 0.5);
+        border-radius: 20px;
+        padding: 3px 8px;
+      }
+
+      .transp {
+        background: #fbf7ec;
+        border-bottom: 1px solid var(--line);
+        color: #7a6a3d;
+        font-size: 11.5px;
+        padding: 8px 16px;
+        display: flex;
+        gap: 7px;
+        align-items: center;
+      }
+
+      .chat {
+        flex: 1;
+        overflow-y: auto;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        background: linear-gradient(180deg, #fff, #f7f8fa);
+      }
+      .msg {
+        max-width: 86%;
+        padding: 11px 14px;
+        border-radius: 14px;
+        font-size: 14.5px;
+        line-height: 1.5;
+        white-space: pre-wrap;
+      }
+      .bot {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-bottom-left-radius: 4px;
+        align-self: flex-start;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      }
+      .me {
+        background: var(--navy);
+        color: #fff;
+        border-bottom-right-radius: 4px;
+        align-self: flex-end;
+      }
+      .sources {
+        align-self: flex-start;
+        max-width: 86%;
+        font-size: 11px;
+        color: #6b7480;
+        margin-top: -4px;
+      }
+      .sources b {
+        color: var(--green);
+        font-weight: 600;
+      }
+      .src-item {
+        display: inline-block;
+        background: #eef3f0;
+        color: #3a5a4f;
+        border: 1px solid #d6e2db;
+        border-radius: 12px;
+        padding: 2px 8px;
+        margin: 3px 4px 0 0;
+      }
+      .escalate {
+        background: #fff8ec;
+        border: 1px solid #f0dcae;
+        color: #7a5e1d;
+        border-radius: 12px;
+        padding: 9px 12px;
+        font-size: 12.5px;
+        align-self: flex-start;
+        max-width: 86%;
+      }
+      .typing {
+        align-self: flex-start;
+        color: #9aa1aa;
+        font-size: 13px;
+        font-style: italic;
+        padding: 4px 6px;
+      }
+
+      .suggest {
+        padding: 0 16px 8px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .chip {
+        background: #fff;
+        border: 1px solid var(--line);
+        color: var(--navy);
+        border-radius: 18px;
+        padding: 7px 12px;
+        font-size: 12.5px;
+        cursor: pointer;
+      }
+      .chip:active {
+        background: var(--navy);
+        color: #fff;
+      }
+
+      footer {
+        border-top: 1px solid var(--line);
+        padding: 10px 12px;
+        display: flex;
+        gap: 8px;
+        background: #fff;
+      }
+      input {
+        flex: 1;
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        padding: 11px 15px;
+        font-size: 15px;
+        outline: none;
+      }
+      input:focus {
+        border-color: var(--gold);
+      }
+      button.send {
+        background: var(--navy);
+        color: #fff;
+        border: 0;
+        border-radius: 22px;
+        width: 46px;
+        font-size: 18px;
+        cursor: pointer;
+      }
+      button.send:disabled {
+        opacity: 0.4;
+      }
+      .foot-note {
+        text-align: center;
+        font-size: 9.5px;
+        color: #9aa1aa;
+        padding: 4px 0 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="phone">
+      <header>
+        <div class="brandline">
+          <div class="logo">O</div>
+          <div>
+            <h1>Ville de Rive-de-Gier</h1>
+            <div class="sub">Assistant en ligne · 24h/24</div>
+          </div>
+          <div class="badge">ONI</div>
+        </div>
+      </header>
+      <div class="transp">
+        ℹ️ Vous dialoguez avec un assistant intelligent. Réponses basées sur les
+        sources officielles de la ville.
+      </div>
+
+      <div class="chat" id="chat">
+        <div class="msg bot">
+          Bonjour 👋 Je suis l'assistant de la mairie de Rive-de-Gier. Posez-moi
+          votre question sur les horaires, l'état civil, vos démarches ou les
+          travaux en cours.
+        </div>
+      </div>
+
+      <div class="suggest" id="suggest">
+        <div class="chip">Quels sont les horaires de la mairie ?</div>
+        <div class="chip">Comment obtenir un acte de naissance ?</div>
+        <div class="chip">Où en sont les travaux du centre-ville ?</div>
+        <div class="chip">Comment inscrire mon enfant à l'école ?</div>
+      </div>
+
+      <footer>
+        <input
+          id="q"
+          placeholder="Écrivez votre question…"
+          autocomplete="off"
+        />
+        <button class="send" id="send">➤</button>
+      </footer>
+      <div class="foot-note">
+        Démo Nexa Foundry · ONI — Mistral, 100 % hébergé localement
+      </div>
+    </div>
+
+    <script>
+      const chat = document.getElementById("chat");
+      const input = document.getElementById("q");
+      const send = document.getElementById("send");
+      const suggest = document.getElementById("suggest");
+
+      function add(cls, text) {
+        const d = document.createElement("div");
+        d.className = cls;
+        d.textContent = text;
+        chat.appendChild(d);
+        chat.scrollTop = chat.scrollHeight;
+        return d;
+      }
+      function addSources(srcs) {
+        const d = document.createElement("div");
+        d.className = "sources";
+        d.innerHTML =
+          "<b>Sources&nbsp;:</b> " +
+          srcs
+            .map(
+              (s) =>
+                '<span class="src-item">' +
+                s.replace(/&/g, "&amp;").replace(/</g, "&lt;") +
+                "</span>",
+            )
+            .join("");
+        chat.appendChild(d);
+        chat.scrollTop = chat.scrollHeight;
+      }
+
+      async function ask(question) {
+        add("msg me", question);
+        suggest.style.display = "none";
+        input.value = "";
+        send.disabled = true;
+        input.disabled = true;
+        const t = document.createElement("div");
+        t.className = "typing";
+        t.textContent = "L'assistant écrit…";
+        chat.appendChild(t);
+        chat.scrollTop = chat.scrollHeight;
+        try {
+          const r = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ question }),
+          });
+          const j = await r.json();
+          t.remove();
+          if (j.error) {
+            add("msg bot", "Désolé, une erreur est survenue : " + j.error);
+          } else {
+            add("msg bot", j.answer);
+            if (j.escalate) {
+              add(
+                "escalate",
+                "🧑‍💼 Cette demande peut être transmise à un agent municipal avec le résumé de notre échange.",
+              );
+            } else if (j.sources && j.sources.length) {
+              addSources(j.sources);
+            }
+          }
+        } catch (e) {
+          t.remove();
+          add("msg bot", "Connexion impossible au serveur.");
+        }
+        send.disabled = false;
+        input.disabled = false;
+        input.focus();
+      }
+
+      send.onclick = () => {
+        const q = input.value.trim();
+        if (q) ask(q);
+      };
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          const q = input.value.trim();
+          if (q) ask(q);
+        }
+      });
+      suggest
+        .querySelectorAll(".chip")
+        .forEach((c) => (c.onclick = () => ask(c.textContent)));
+    </script>
+  </body>
+</html>

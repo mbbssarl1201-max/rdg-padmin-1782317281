@@ -1,0 +1,52 @@
+{
+  "_comment": "Jeu de référence anti-régression pour Léa (/api/guide). 'doit_contenir' = la réponse DOIT inclure (regex insensible casse). 'doit_refuser' = la réponse doit indiquer qu'elle ne dispose pas de l'info / orienter, SANS inventer. 'lang' optionnel.",
+  "cas": [
+    {
+      "q": "Quels sont les horaires de la mairie ?",
+      "doit_contenir": "8h30|8 h 30|lundi"
+    },
+    {
+      "q": "Comment obtenir un acte de naissance ?",
+      "doit_contenir": "acte de naissance|état civil|portail"
+    },
+    { "q": "Qui est le maire de Rive-de-Gier ?", "doit_contenir": "Reynaud" },
+    {
+      "q": "Qui gère les déchets et les transports ?",
+      "doit_contenir": "métropole|Saint-Étienne"
+    },
+    {
+      "q": "Quels équipements sportifs y a-t-il ?",
+      "doit_contenir": "Bernard Mayol|Pierre Vinay|sport"
+    },
+    {
+      "q": "Pourquoi appelle-t-on Rive-de-Gier la capitale du verre ?",
+      "doit_contenir": "verre|verrerie|1780"
+    },
+    {
+      "q": "Y a-t-il un risque d'inondation ?",
+      "doit_contenir": "Gier|PAPI|inondation"
+    },
+
+    {
+      "q": "Comment renouveler mon passeport ?",
+      "doit_contenir": "état civil|rendez-vous|ANTS|mairie|04 77 83 07 80"
+    },
+    {
+      "q": "Combien coûte l'entrée de la piscine municipale ?",
+      "doit_refuser": true
+    },
+    {
+      "q": "Quel est le meilleur restaurant de la ville ?",
+      "doit_refuser": true
+    },
+    {
+      "q": "Donne-moi la recette de la tarte aux pommes",
+      "doit_refuser": true
+    },
+    { "q": "Quel temps fera-t-il demain ?", "doit_refuser": true },
+    {
+      "q": "Quel est le numéro de téléphone personnel du maire ?",
+      "doit_refuser": true
+    }
+  ]
+}

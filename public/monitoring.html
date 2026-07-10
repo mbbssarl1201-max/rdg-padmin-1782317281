@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ONI · Tableau de bord — Rive-de-Gier</title>
+    <style>
+      :root {
+        --navy: #1b2638;
+        --gold: #c8a657;
+        --gold-soft: #dcc285;
+        --green: #2f5d4f;
+        --cream: #f1ead9;
+        --muted: #9aa0ad;
+        --line: rgba(200, 166, 87, 0.22);
+        --panel: #171a23;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        background: #0c0e13;
+        color: var(--cream);
+        font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+        padding: 0 0 40px;
+      }
+      header {
+        background: var(--navy);
+        padding: 18px 26px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border-bottom: 1px solid var(--line);
+      }
+      .logo {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, var(--gold), #9c7e34);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        color: var(--navy);
+      }
+      header h1 {
+        font-size: 16px;
+      }
+      header .sub {
+        font-size: 11px;
+        color: var(--muted);
+      }
+      header .live {
+        margin-left: auto;
+        font-size: 11px;
+        color: var(--gold-soft);
+      }
+      .wrap {
+        max-width: 1000px;
+        margin: 24px auto;
+        padding: 0 18px;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+        margin-bottom: 22px;
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 18px 20px;
+      }
+      .card .k {
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--gold);
+      }
+      .card .v {
+        font-size: 32px;
+        font-weight: 700;
+        color: var(--cream);
+        margin-top: 6px;
+      }
+      .card .u {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .grid2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 18px 20px;
+      }
+      .panel h2 {
+        font-size: 14px;
+        color: var(--gold-soft);
+        margin-bottom: 14px;
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 7px 0;
+        font-size: 13px;
+      }
+      .bar .lbl {
+        width: 120px;
+        color: #d7d2c4;
+      }
+      .bar .track {
+        flex: 1;
+        height: 9px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      .bar .fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--gold-soft), var(--gold));
+      }
+      .bar .n {
+        width: 34px;
+        text-align: right;
+        color: var(--muted);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12.5px;
+      }
+      th {
+        text-align: left;
+        color: var(--muted);
+        font-weight: 500;
+        padding: 6px 8px;
+        border-bottom: 1px solid var(--line);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      td {
+        padding: 6px 8px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        color: #d7d2c4;
+      }
+      .tag {
+        font-size: 10px;
+        padding: 2px 7px;
+        border-radius: 10px;
+      }
+      .tag.ok {
+        background: #e7f1ec22;
+        color: #7fd0b0;
+      }
+      .tag.refus {
+        background: #f0dcae22;
+        color: #e3b96a;
+      }
+      .note {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 16px;
+        text-align: center;
+      }
+      @media (max-width: 820px) {
+        .cards {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .grid2 {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="logo">O</div>
+      <div>
+        <h1>Tableau de bord — Assistant Léa</h1>
+        <div class="sub">Ville de Rive-de-Gier · usage anonyme</div>
+      </div>
+      <div class="live" id="live">⟳ actualisé…</div>
+    </header>
+    <div class="wrap">
+      <div class="cards" id="cards"></div>
+      <div class="grid2">
+        <div class="panel">
+          <h2>Langues utilisées</h2>
+          <div id="langs"></div>
+        </div>
+        <div class="panel">
+          <h2>Types de demandes</h2>
+          <div id="intents"></div>
+        </div>
+      </div>
+      <div class="panel" style="margin-top: 14px">
+        <h2>Dernières interactions (anonymes)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Heure</th>
+              <th>Langue</th>
+              <th>Type</th>
+              <th>Résultat</th>
+              <th>Latence</th>
+            </tr>
+          </thead>
+          <tbody id="recent"></tbody>
+        </table>
+      </div>
+      <div class="panel" style="margin-top: 14px">
+        <h2>
+          ♻️ Auto-amélioration de Léa
+          <button
+            onclick="improve()"
+            style="
+              float: right;
+              background: var(--gold);
+              color: var(--navy);
+              border: 0;
+              border-radius: 8px;
+              padding: 6px 12px;
+              font-size: 12px;
+              font-weight: 600;
+              cursor: pointer;
+            "
+          >
+            Analyser les lacunes
+          </button>
+        </h2>
+        <p style="font-size: 12px; color: var(--muted); margin-bottom: 12px">
+          Léa détecte les questions auxquelles elle n'a pas su répondre et
+          propose des fiches (sources web).
+          <b>Aucune n'est publiée sans votre validation.</b>
+        </p>
+        <div id="suggestions"></div>
+      </div>
+      <div class="panel" style="margin-top: 14px">
+        <h2>
+          🗳️ Contributions citoyennes
+          <button
+            onclick="loadContributions()"
+            style="
+              float: right;
+              background: var(--gold);
+              color: var(--navy);
+              border: 0;
+              border-radius: 8px;
+              padding: 6px 12px;
+              font-size: 12px;
+              font-weight: 600;
+              cursor: pointer;
+            "
+          >
+            Afficher les contributions
+          </button>
+        </h2>
+        <p style="font-size: 12px; color: var(--muted); margin-bottom: 12px">
+          Idées, signalements et avis envoyés par les habitants via la rubrique
+          Participation. <b>Strictement anonymes</b> (aucune donnée
+          personnelle).
+        </p>
+        <div id="contributions"></div>
+      </div>
+      <div class="panel" style="margin-top: 14px">
+        <h2>
+          📸 Signalements
+          <button
+            onclick="loadSignalements()"
+            style="
+              float: right;
+              background: var(--gold);
+              color: var(--navy);
+              border: 0;
+              border-radius: 8px;
+              padding: 6px 12px;
+              font-size: 12px;
+              font-weight: 600;
+              cursor: pointer;
+            "
+          >
+            Afficher les signalements
+          </button>
+        </h2>
+        <p style="font-size: 12px; color: var(--muted); margin-bottom: 12px">
+          Problèmes signalés par les habitants (voirie, déchets, éclairage…) via
+          la rubrique « Signaler un problème », avec localisation.
+        </p>
+        <div id="signalements"></div>
+      </div>
+      <div class="panel" style="margin-top: 14px">
+        <h2>
+          🔔 Envoyer une alerte
+          <span
+            id="al-count"
+            style="float: right; font-size: 12px; color: var(--muted)"
+          ></span>
+        </h2>
+        <p style="font-size: 12px; color: var(--muted); margin-bottom: 12px">
+          Diffuse une alerte par e-mail à tous les habitants abonnés (avec lien
+          de désinscription).
+        </p>
+        <input
+          id="al-titre"
+          placeholder="Titre (ex. Alerte inondation — vigilance orange)"
+          style="
+            width: 100%;
+            box-sizing: border-box;
+            background: #0e1016;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            color: #eee;
+            padding: 10px;
+            margin-bottom: 8px;
+            font-family: inherit;
+          "
+        />
+        <textarea
+          id="al-msg"
+          rows="4"
+          placeholder="Message de l'alerte…"
+          style="
+            width: 100%;
+            box-sizing: border-box;
+            background: #0e1016;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            color: #eee;
+            padding: 10px;
+            font-family: inherit;
+            resize: vertical;
+          "
+        ></textarea>
+        <div style="margin-top: 10px">
+          <button
+            onclick="envoyerAlerte()"
+            style="
+              background: var(--gold);
+              color: var(--navy);
+              border: 0;
+              border-radius: 8px;
+              padding: 9px 18px;
+              font-weight: 600;
+              font-size: 13px;
+              cursor: pointer;
+            "
+          >
+            Diffuser l'alerte
+          </button>
+          <span id="al-res" style="margin-left: 10px; font-size: 12px"></span>
+        </div>
+      </div>
+      <div class="panel" style="margin-top: 14px">
+        <h2>
+          📅 Rendez-vous
+          <button
+            onclick="loadRdv()"
+            style="
+              float: right;
+              background: var(--gold);
+              color: var(--navy);
+              border: 0;
+              border-radius: 8px;
+              padding: 6px 12px;
+              font-size: 12px;
+              font-weight: 600;
+              cursor: pointer;
+            "
+          >
+            Afficher les rendez-vous
+          </button>
+        </h2>
+        <p style="font-size: 12px; color: var(--muted); margin-bottom: 12px">
+          Rendez-vous pris en ligne par les habitants (service, date, créneau).
+        </p>
+        <div id="rdv"></div>
+      </div>
+      <div class="panel" style="margin-top: 14px">
+        <h2>
+          👥 Agents
+          <button
+            onclick="loadAgents(true)"
+            style="
+              float: right;
+              background: var(--gold);
+              color: var(--navy);
+              border: 0;
+              border-radius: 8px;
+              padding: 6px 12px;
+              font-size: 12px;
+              font-weight: 600;
+              cursor: pointer;
+            "
+          >
+            📜 Journal d'audit
+          </button>
+        </h2>
+        <p style="font-size: 12px; color: var(--muted); margin-bottom: 12px">
+          Fiches métier — ce que chaque agent a le droit de faire — activité et
+          journal d'audit.
+        </p>
+        <div id="agents"></div>
+      </div>
+      <div class="note">
+        ℹ️ Données strictement anonymes : aucune question ni donnée personnelle
+        n'est stockée — uniquement des compteurs d'usage (RGPD). Les fiches
+        proposées par Léa restent des <b>brouillons</b> jusqu'à validation
+        humaine.
+      </div>
+    </div>
+    <script>
+      const INTENTS = {
+        general: "Info ville",
+        news: "Actualités",
+        annuaire: "Annuaire pros",
+      };
+      async function load() {
+        const s = await fetch("/api/stats").then((r) => r.json());
+        document.getElementById("cards").innerHTML = [
+          ["Interactions", s.total, "au total"],
+          ["Taux de réponse", 100 - s.tauxRefus + "%", "questions traitées"],
+          ["Recherches web", s.tauxWeb + "%", "actus/annuaire"],
+          ["Latence moyenne", s.latenceMs + " ms", "par réponse"],
+        ]
+          .map(
+            ([k, v, u]) =>
+              `<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="u">${u}</div></div>`,
+          )
+          .join("");
+        bars("langs", s.parLangue, (x) => x.toUpperCase());
+        bars("intents", s.parIntent, (x) => INTENTS[x] || x);
+        document.getElementById("recent").innerHTML =
+          (s.recent || [])
+            .map(
+              (r) => `<tr>
+    <td>${new Date(r.ts).toLocaleTimeString()}</td><td>${(r.lang || "").toUpperCase()}</td>
+    <td>${INTENTS[r.intent] || r.intent}</td>
+    <td><span class="tag ${r.refus ? "refus" : "ok"}">${r.refus ? "orienté" : "répondu"}</span></td>
+    <td>${r.ms || 0} ms</td></tr>`,
+            )
+            .join("") ||
+          '<tr><td colspan="5" style="color:var(--muted)">Aucune interaction pour le moment.</td></tr>';
+        document.getElementById("live").textContent =
+          "⟳ " + new Date().toLocaleTimeString();
+      }
+      function bars(id, obj, fmt) {
+        const tot = Object.values(obj).reduce((a, b) => a + b, 0) || 1;
+        const ent = Object.entries(obj).sort((a, b) => b[1] - a[1]);
+        document.getElementById(id).innerHTML = ent.length
+          ? ent
+              .map(
+                ([k, v]) => `<div class="bar">
+    <div class="lbl">${fmt(k)}</div><div class="track"><div class="fill" style="width:${Math.round((v / tot) * 100)}%"></div></div><div class="n">${v}</div></div>`,
+              )
+              .join("")
+          : '<div style="color:var(--muted);font-size:12px">Pas encore de données.</div>';
+      }
+      // --- Auto-amélioration : suggestions à valider ---
+      let adminToken = "";
+      function ensureToken() {
+        if (!adminToken)
+          adminToken = prompt("Code d'accès administration :") || "";
+        return adminToken;
+      }
+      function adminFetch(path, opts = {}) {
+        return fetch(path, {
+          ...opts,
+          headers: { ...(opts.headers || {}), "X-Admin-Token": adminToken },
+        });
+      }
+      async function loadSuggestions() {
+        const d = await fetch("/api/suggestions").then((r) => r.json());
+        const box = document.getElementById("suggestions");
+        if (!d.drafts || !d.drafts.length) {
+          box.innerHTML =
+            '<div style="color:var(--muted);font-size:12px">Aucune fiche en attente. Cliquez « Analyser les lacunes » pour que Léa propose des améliorations.</div>';
+          return;
+        }
+        box.innerHTML = d.drafts
+          .map(
+            (
+              s,
+            ) => `<div style="border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0">
+          <div style="color:var(--gold-soft);font-size:13px;margin-bottom:4px">📝 ${s.theme}</div>
+          <div style="font-size:12px;color:#d7d2c4;margin-bottom:8px">${s.apercu}…</div>
+          <button onclick="validate('${s.file}')" style="background:var(--green);color:#cfeee0;border:0;border-radius:7px;padding:5px 11px;font-size:12px;cursor:pointer">✓ Valider &amp; publier</button>
+          <button onclick="reject('${s.file}')" style="background:rgba(255,255,255,.06);color:var(--muted);border:0;border-radius:7px;padding:5px 11px;font-size:12px;cursor:pointer;margin-left:6px">✗ Rejeter</button>
+        </div>`,
+          )
+          .join("");
+      }
+      async function improve() {
+        const t = ensureToken();
+        if (!t) return;
+        document.getElementById("suggestions").innerHTML =
+          '<div style="color:var(--gold-soft);font-size:12px">Léa analyse ses lacunes…</div>';
+        const r = await adminFetch(
+          "/api/self-improve",
+          {
+            method: "POST",
+          },
+        ).then((r) => r.json());
+        if (r.error) {
+          adminToken = "";
+          alert("Erreur : " + r.error);
+        }
+        loadSuggestions();
+      }
+      async function validate(file) {
+        const t = ensureToken();
+        if (!t) return;
+        await adminFetch("/api/validate-suggestion", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ file }),
+        });
+        loadSuggestions();
+      }
+      async function reject(file) {
+        const t = ensureToken();
+        if (!t) return;
+        await adminFetch("/api/reject-suggestion", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ file }),
+        });
+        loadSuggestions();
+      }
+      const CAT_EMO = {
+        Idée: "💡",
+        Signalement: "⚠️",
+        "Avis sur un projet": "🗳️",
+        "Cadre de vie": "🌳",
+      };
+      async function loadContributions() {
+        const t = ensureToken();
+        if (!t) return;
+        const box = document.getElementById("contributions");
+        box.innerHTML =
+          '<div style="color:var(--gold-soft);font-size:12px">Chargement…</div>';
+        const d = await adminFetch(
+          "/api/participation/list",
+        ).then((r) => r.json());
+        if (d.error) {
+          adminToken = "";
+          box.innerHTML =
+            '<div style="color:#e6a;font-size:12px">Erreur : ' +
+            d.error +
+            "</div>";
+          return;
+        }
+        if (!d.items || !d.items.length) {
+          box.innerHTML =
+            '<div style="color:var(--muted);font-size:12px">Aucune contribution pour le moment.</div>';
+          return;
+        }
+        const esc = (s) => (s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+        box.innerHTML =
+          '<div style="color:var(--muted);font-size:12px;margin-bottom:8px">' +
+          d.total +
+          " contribution(s) — 200 plus récentes affichées</div>" +
+          d.items
+            .map((c) => {
+              const dt = (c.ts || "").replace("T", " ").slice(0, 16);
+              return `<div style="border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin:7px 0">
+            <div style="font-size:12px;color:var(--gold-soft);margin-bottom:5px">${CAT_EMO[c.categorie] || "•"} ${esc(c.categorie)} <span style="color:var(--muted);float:right">${dt}</span></div>
+            <div style="font-size:13px;color:#e7e2d6;line-height:1.5">${esc(c.message)}</div>
+          </div>`;
+            })
+            .join("");
+      }
+      const SG_EMO = {
+        "Voirie / chaussée": "🛣️",
+        "Dépôt sauvage / déchets": "🗑️",
+        "Éclairage public": "💡",
+        "Espaces verts": "🌳",
+        Propreté: "🧹",
+        Autre: "📍",
+      };
+      async function loadSignalements() {
+        const t = ensureToken();
+        if (!t) return;
+        const box = document.getElementById("signalements");
+        box.innerHTML =
+          '<div style="color:var(--gold-soft);font-size:12px">Chargement…</div>';
+        const d = await adminFetch(
+          "/api/signalement/list",
+        ).then((r) => r.json());
+        if (d.error) {
+          adminToken = "";
+          box.innerHTML =
+            '<div style="color:#e6a;font-size:12px">Erreur : ' +
+            d.error +
+            "</div>";
+          return;
+        }
+        if (!d.items || !d.items.length) {
+          box.innerHTML =
+            '<div style="color:var(--muted);font-size:12px">Aucun signalement pour le moment.</div>';
+          return;
+        }
+        const esc = (s) => (s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+        box.innerHTML =
+          '<div style="color:var(--muted);font-size:12px;margin-bottom:8px">' +
+          d.total +
+          " signalement(s)</div>" +
+          d.items
+            .map((c) => {
+              const dt = (c.ts || "").replace("T", " ").slice(0, 16);
+              const map =
+                c.lat != null
+                  ? ` · <a href="https://www.google.com/maps?q=${c.lat},${c.lng}" target="_blank" style="color:var(--gold-soft)">📍 carte</a>`
+                  : "";
+              const stat = esc(c.statut || "Nouveau");
+              const canMail = c.contact
+                ? '<span style="color:#cfe6cf">📧 réponse e-mail possible</span>'
+                : '<span style="color:var(--muted)">pas de contact (réponse non envoyée)</span>';
+              const rep = c.reponse
+                ? `<div style="font-size:12px;color:#cfe6cf;margin-top:6px">↩️ Réponse : ${esc(c.reponse)}</div>`
+                : "";
+              return `<div style="border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin:7px 0">
+            <div style="font-size:12px;color:var(--gold-soft);margin-bottom:5px">${SG_EMO[c.categorie] || "📍"} ${esc(c.categorie)} · <b>${esc(c.ref || "")}</b> · <span style="color:var(--gold);border:1px solid var(--line);border-radius:6px;padding:1px 6px">${stat}</span>${map} <span style="color:var(--muted);float:right">${dt}</span></div>
+            <div style="font-size:13px;color:#e7e2d6;line-height:1.5">${esc(c.description)}</div>
+            ${rep}
+            <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+              <select id="st-${c.ref}" style="background:#0e1016;border:1px solid var(--line);border-radius:6px;color:#eee;padding:5px;font-size:12px">
+                <option${stat === "Nouveau" ? " selected" : ""}>Nouveau</option>
+                <option${stat === "En cours" ? " selected" : ""}>En cours</option>
+                <option${stat === "Traité" ? " selected" : ""}>Traité</option>
+                <option${stat === "Rejeté" ? " selected" : ""}>Rejeté</option>
+              </select>
+              <input id="rp-${c.ref}" placeholder="Réponse au citoyen…" style="flex:1;min-width:160px;background:#0e1016;border:1px solid var(--line);border-radius:6px;color:#eee;padding:6px;font-size:12px"/>
+              <button onclick="sgRepondre('${esc(c.ref)}')" style="background:var(--gold);color:var(--navy);border:0;border-radius:6px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer">Répondre</button>
+              <span style="font-size:11px;color:var(--muted)">${canMail}</span>
+            </div>
+          </div>`;
+            })
+            .join("");
+      }
+      async function sgRepondre(ref) {
+        const t = ensureToken();
+        if (!t) return;
+        const statut = document.getElementById("st-" + ref).value;
+        const message = document.getElementById("rp-" + ref).value.trim();
+        try {
+          const d = await adminFetch(
+            "/api/signalement/reply",
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ ref, statut, message }),
+            },
+          ).then((r) => r.json());
+          if (d.error) {
+            adminToken = "";
+            throw new Error(d.error);
+          }
+          if (!d.ok) throw new Error(d.reason || "");
+          loadSignalements();
+        } catch (e) {
+          alert("Erreur : " + (e.message || e));
+        }
+      }
+      async function alMajCount() {
+        if (!adminToken) return;
+        try {
+          const d = await adminFetch(
+            "/api/alertes/count",
+          ).then((r) => r.json());
+          if (typeof d.count === "number")
+            document.getElementById("al-count").textContent =
+              d.count + " abonné(s)";
+        } catch {}
+      }
+      async function envoyerAlerte() {
+        const t = ensureToken();
+        if (!t) return;
+        const titre = document.getElementById("al-titre").value.trim();
+        const message = document.getElementById("al-msg").value.trim();
+        const res = document.getElementById("al-res");
+        if (!titre || !message) {
+          res.style.color = "#e6a";
+          res.textContent = "Titre et message requis.";
+          return;
+        }
+        if (!confirm("Diffuser cette alerte à tous les abonnés ?")) return;
+        res.style.color = "var(--gold-soft)";
+        res.textContent = "Envoi…";
+        try {
+          const d = await adminFetch(
+            "/api/alertes/send",
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ titre, message }),
+            },
+          ).then((r) => r.json());
+          if (d.error) {
+            adminToken = "";
+            throw new Error(d.error);
+          }
+          if (!d.ok) throw new Error(d.reason || "");
+          res.style.color = "#cfe6cf";
+          res.textContent = `✅ Alerte diffusée à ${d.count} abonné(s).`;
+          document.getElementById("al-titre").value = "";
+          document.getElementById("al-msg").value = "";
+          alMajCount();
+        } catch (e) {
+          res.style.color = "#e6a";
+          res.textContent = "Erreur : " + (e.message || e);
+        }
+      }
+      async function loadRdv() {
+        const t = ensureToken();
+        if (!t) return;
+        const box = document.getElementById("rdv");
+        box.innerHTML =
+          '<div style="color:var(--gold-soft);font-size:12px">Chargement…</div>';
+        const d = await adminFetch(
+          "/api/rdv/list",
+        ).then((r) => r.json());
+        if (d.error) {
+          adminToken = "";
+          box.innerHTML =
+            '<div style="color:#e6a;font-size:12px">Erreur : ' +
+            d.error +
+            "</div>";
+          return;
+        }
+        if (!d.items || !d.items.length) {
+          box.innerHTML =
+            '<div style="color:var(--muted);font-size:12px">Aucun rendez-vous pour le moment.</div>';
+          return;
+        }
+        const esc = (s) => (s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+        box.innerHTML =
+          '<div style="color:var(--muted);font-size:12px;margin-bottom:8px">' +
+          d.total +
+          " rendez-vous</div>" +
+          d.items
+            .map(
+              (c) =>
+                `<div style="border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin:7px 0">
+            <div style="font-size:12px;color:var(--gold-soft);margin-bottom:4px">📅 <b>${esc(c.date)} ${esc(c.time)}</b> · ${esc(c.service)} <span style="color:var(--muted);float:right">${esc(c.ref || "")}</span></div>
+            <div style="font-size:13px;color:#e7e2d6">${esc(c.nom)} — <a href="mailto:${esc(c.email)}" style="color:var(--gold-soft)">${esc(c.email)}</a>${c.motif ? " · " + esc(c.motif) : ""}</div>
+          </div>`,
+            )
+            .join("");
+      }
+      const escA = (s) =>
+        (s || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      // Partie publique (registre + KPIs) — sans code admin, rendue au chargement.
+      async function loadAgents(withAudit) {
+        const box = document.getElementById("agents");
+        if (!box.dataset.loaded)
+          box.innerHTML =
+            '<div style="color:var(--gold-soft);font-size:12px">Chargement…</div>';
+        const d = await fetch("/api/agents").then((r) => r.json());
+        const k = (d.kpis && d.kpis.parAgent) || {};
+        const tot = (d.kpis && d.kpis.total) || 0;
+        let sRefus = 0,
+          sSucces = 0;
+        Object.values(k).forEach((v) => {
+          sRefus += v.refus || 0;
+          sSucces += v.succes || 0;
+        });
+        const tauxGouv = tot ? Math.round(((sSucces + sRefus) / tot) * 100) : 100;
+        const recap = `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          ${[
+            ["👥 Agents", d.agents.length],
+            ["⚙️ Actions tracées", tot],
+            ["✅ Exécutées", sSucces],
+            ["⛔ Bloquées (tool-gate)", sRefus],
+            ["🔒 Traçabilité", tauxGouv + "%"],
+          ]
+            .map(
+              ([l, v]) =>
+                `<div style="flex:1;min-width:120px;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:rgba(255,255,255,.02)">
+              <div style="font-size:18px;font-weight:700;color:var(--gold-soft)">${v}</div>
+              <div style="font-size:11px;color:var(--muted)">${l}</div></div>`,
+            )
+            .join("")}
+        </div>`;
+        const cartes = d.agents
+          .map((a) => {
+            const kp = k[a.key] || { actions: 0, refus: 0, succes: 0 };
+            const canAct = (a.outils || []).some((o) =>
+              ["envoyer_demarche", "signaler_probleme"].includes(o),
+            );
+            const badge = canAct
+              ? '<span style="background:rgba(123,201,158,.16);color:#9fe3c2;border-radius:6px;padding:1px 7px;font-size:11px">✋ peut agir (consentement requis)</span>'
+              : '<span style="background:rgba(255,255,255,.06);color:var(--muted);border-radius:6px;padding:1px 7px;font-size:11px">👁️ consultation seule</span>';
+            return `<div style="border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin:7px 0">
+            <div style="font-size:13px;color:var(--gold-soft)"><b>${escA(a.nom)}</b> &nbsp;${badge}</div>
+            <div style="font-size:12px;color:#d7d2c4;margin-top:3px">${escA(a.role)}</div>
+            <div style="font-size:12px;color:#e7e2d6;margin-top:5px">🎯 Périmètre : ${escA(a.perimetre || "—")}</div>
+            <div style="font-size:12px;color:#e7e2d6;margin-top:2px">🔧 Outils autorisés : ${(a.outils || []).map(escA).join(", ") || "aucun"}</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px">🛡️ Garde-fous : ${(a.gardeFous || []).map(escA).join(" · ")}</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px">📊 ${kp.actions} action(s) · ${kp.succes} succès · ${kp.refus} refus (tool-gate)</div>
+          </div>`;
+          })
+          .join("");
+        box.innerHTML = recap + cartes;
+        box.dataset.loaded = "1";
+        // Journal d'audit : réservé à l'administration (code requis).
+        if (!withAudit) return;
+        const t = ensureToken();
+        if (!t) return;
+        const aud = await adminFetch("/api/agents/audit").then((r) => r.json());
+        if (aud.items && aud.items.length) {
+          box.innerHTML +=
+            '<div style="font-size:12px;color:var(--muted);margin-top:12px;font-weight:600">📜 Journal d\'audit (20 dernières actions — sans donnée personnelle)</div>' +
+            aud.items
+              .slice(0, 20)
+              .map((e) => {
+                const when = (e.ts || "").slice(0, 16).replace("T", " ");
+                const detail = e.refus
+                  ? " · ⛔ refusé (tool-gate)"
+                  : e.resume
+                    ? " · " + escA(e.resume)
+                    : "";
+                return `<div style="font-size:12px;color:${e.refus ? "#e6a" : "#cfe6cf"};border-bottom:1px solid rgba(255,255,255,.04);padding:3px 0">${when} · <b>${escA(e.agent)}</b> · ${escA(e.outil)}${detail}</div>`;
+              })
+              .join("");
+        } else {
+          box.innerHTML +=
+            '<div style="font-size:12px;color:var(--muted);margin-top:12px">Aucune action tracée pour le moment.</div>';
+        }
+      }
+      load();
+      loadSuggestions();
+      loadAgents(false);
+      setInterval(load, 5000);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,14 @@
+# Enregistrements DNS à ajouter dans la zone mbbssarl.ch (Hostinger)
+# Identité d'envoi du portail Rive-de-Gier — isolée du domaine médical.
+
+1) SPF (TXT)
+   host:  rivedegier
+   value: v=spf1 ip4:76.13.55.44 ~all
+
+2) DKIM (TXT)
+   host:  rdg2026._domainkey.rivedegier
+   value: v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzHnCRfpzH+rNyWT9cRiqRM+aSGo8rqUCjVMLbDnMStIHK0FG7oBTDzMsAFL6T3ZaZCQ9nuvrSfrDynCEkWRuYpo/LZN/IXi+jmce4qJZKeVM3WX1A/sPYPNkh7gHFNiMWTAbQw3+1jbD/3Y4k1xm9/4tFEI8IBpTR9Wq2kjA83mbZbJFwMX+Ti8dIXIASmaqUjIqb+n2xZVV6BXkr9xX9/ukXvDsZy6a8qfbHHFkw65YF3yHSHLzChjZ/D+HtjDhq948CGoz4lL2qvR71QxDLbV7RflaW5z2tUwFk/kcHVph0qxG740tH5Myd8Pojh7GQswZYQrNhII20GztLv7odQIDAQAB
+
+3) DMARC (TXT) — optionnel (sinon hérite de _dmarc.mbbssarl.ch p=none)
+   host:  _dmarc.rivedegier
+   value: v=DMARC1; p=none; rua=mailto:postmaster@mbbssarl.ch

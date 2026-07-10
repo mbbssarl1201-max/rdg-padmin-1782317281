@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ONI · Back-office — Rive-de-Gier</title>
+    <style>
+      :root {
+        --navy: #1b2638;
+        --navy2: #24324a;
+        --gold: #c2a14d;
+        --green: #2f5d4f;
+        --line: #e3e2dc;
+        --bg: #eef0f3;
+        --ink: #1f2733;
+        --muted: #6b7480;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family:
+          -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      header {
+        background: var(--navy);
+        color: #fff;
+        padding: 16px 22px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .logo {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, var(--gold), #9c7e34);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        color: var(--navy);
+      }
+      header h1 {
+        font-size: 16px;
+        margin: 0;
+      }
+      header .sub {
+        font-size: 11px;
+        color: #aeb6c2;
+      }
+      header .badge {
+        margin-left: auto;
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--gold);
+        border: 1px solid rgba(194, 161, 77, 0.5);
+        border-radius: 20px;
+        padding: 4px 10px;
+      }
+      .wrap {
+        max-width: 920px;
+        margin: 22px auto;
+        padding: 0 18px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 18px 20px;
+      }
+      .card.full {
+        grid-column: 1/3;
+      }
+      h2 {
+        font-size: 15px;
+        margin: 0 0 4px;
+        color: var(--navy);
+      }
+      .desc {
+        font-size: 12.5px;
+        color: var(--muted);
+        margin: 0 0 14px;
+      }
+      label {
+        display: block;
+        font-size: 12px;
+        color: var(--navy);
+        font-weight: 600;
+        margin: 10px 0 4px;
+      }
+      input,
+      textarea {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 9px 11px;
+        font-size: 14px;
+        font-family: inherit;
+        outline: none;
+      }
+      input:focus,
+      textarea:focus {
+        border-color: var(--gold);
+      }
+      textarea {
+        min-height: 90px;
+        resize: vertical;
+      }
+      button {
+        margin-top: 12px;
+        background: var(--navy);
+        color: #fff;
+        border: 0;
+        border-radius: 8px;
+        padding: 10px 16px;
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:active {
+        transform: translateY(1px);
+      }
+      button.gold {
+        background: var(--gold);
+        color: var(--navy);
+      }
+      .toolbar {
+        background: #fff;
+        border-bottom: 1px solid var(--line);
+        padding: 10px 22px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 12.5px;
+      }
+      .toolbar input {
+        width: 180px;
+        padding: 6px 9px;
+      }
+      .stat {
+        display: inline-flex;
+        gap: 5px;
+        align-items: baseline;
+        background: #f5f6f8;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 6px 11px;
+        margin: 0 6px 0 0;
+        font-size: 12.5px;
+      }
+      .stat b {
+        font-size: 16px;
+        color: var(--navy);
+      }
+      .pat {
+        border: 1px solid var(--line);
+        border-left: 4px solid var(--green);
+        border-radius: 8px;
+        padding: 11px 13px;
+        margin: 9px 0;
+      }
+      .pat.gap {
+        border-left-color: #d98c2b;
+        background: #fffaf2;
+      }
+      .pat .top {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .pat .theme {
+        font-weight: 700;
+        color: var(--navy);
+        font-size: 14px;
+      }
+      .pat .vol {
+        background: var(--navy);
+        color: #fff;
+        border-radius: 12px;
+        font-size: 11px;
+        padding: 2px 8px;
+      }
+      .pat .flag {
+        font-size: 10.5px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 2px 8px;
+        border-radius: 10px;
+      }
+      .flag.ok {
+        background: #e7f1ec;
+        color: var(--green);
+      }
+      .flag.no {
+        background: #fbeede;
+        color: #b5701a;
+      }
+      .pat .ex {
+        font-size: 12.5px;
+        color: var(--muted);
+        margin-top: 5px;
+        font-style: italic;
+      }
+      .pat .sug {
+        font-size: 12.5px;
+        color: #8a5a16;
+        margin-top: 6px;
+      }
+      .pat .use {
+        margin-top: 8px;
+        font-size: 11.5px;
+        background: transparent;
+        color: var(--navy);
+        border: 1px solid var(--line);
+        padding: 5px 10px;
+      }
+      .msg {
+        font-size: 12.5px;
+        margin-top: 10px;
+      }
+      .msg.ok {
+        color: var(--green);
+      }
+      .msg.err {
+        color: #b5701a;
+      }
+      .spin {
+        color: var(--muted);
+        font-size: 13px;
+        font-style: italic;
+      }
+      @media (max-width: 780px) {
+        .wrap {
+          grid-template-columns: 1fr;
+        }
+        .card.full {
+          grid-column: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="logo">O</div>
+      <div>
+        <h1>Back-office ONI</h1>
+        <div class="sub">Supervision · Ville de Rive-de-Gier</div>
+      </div>
+      <div class="badge">Mistral · 100 % local</div>
+    </header>
+    <div class="toolbar">
+      <span>🔑 Jeton admin&nbsp;:</span>
+      <input id="token" value="demo-admin" />
+      <span style="color: #6b7480"
+        >(démo — en production : authentification par rôle)</span
+      >
+    </div>
+
+    <div class="wrap">
+      <div class="card full">
+        <h2>1 · Patterns des questions des habitants</h2>
+        <p class="desc">
+          Mistral analyse le journal des questions posées et regroupe les
+          demandes récurrentes. Les thèmes <b>non couverts</b> (en orange)
+          signalent les connaissances à ajouter.
+        </p>
+        <button class="gold" onclick="analyse()">Analyser les questions</button>
+        <div id="stats" style="margin-top: 14px"></div>
+        <div id="patterns"></div>
+      </div>
+
+      <div class="card full">
+        <h2>2 · Ajouter une connaissance</h2>
+        <p class="desc">
+          Comblez un trou : ajoutez une fiche officielle. L'assistant la
+          connaîtra <b>immédiatement</b> (vectorisée à chaud), sans
+          redéploiement.
+        </p>
+        <label>Titre de la fiche</label>
+        <input
+          id="ktitle"
+          placeholder="Ex : Renouvellement de passeport et carte d'identité"
+        />
+        <label>Contenu (information officielle)</label>
+        <textarea
+          id="ktext"
+          placeholder="Ex : Les demandes de passeport et de carte nationale d'identité se font sur rendez-vous au service état civil. Munissez-vous de…"
+        ></textarea>
+        <button onclick="addK()">Ajouter à la base de connaissance</button>
+        <div id="kmsg" class="msg"></div>
+      </div>
+    </div>
+
+    <script>
+      const tok = () => document.getElementById("token").value.trim();
+
+      async function analyse() {
+        const s = document.getElementById("stats"),
+          p = document.getElementById("patterns");
+        s.innerHTML = "";
+        p.innerHTML = '<div class="spin">Mistral analyse les questions…</div>';
+        try {
+          const r = await fetch("/api/patterns", {
+            headers: { "x-admin-token": tok() },
+          });
+          const j = await r.json();
+          if (j.error) {
+            p.innerHTML = '<div class="msg err">' + j.error + "</div>";
+            return;
+          }
+          if (!j.total) {
+            p.innerHTML =
+              '<div class="spin">Aucune question encore posée. Allez en poser quelques-unes sur l\'assistant, puis revenez.</div>';
+            return;
+          }
+          s.innerHTML =
+            '<span class="stat"><b>' +
+            j.total +
+            "</b> questions</span>" +
+            '<span class="stat"><b>' +
+            (j.escalades || 0) +
+            "</b> non répondues</span>" +
+            '<span class="stat">confiance moy. <b>' +
+            (j.confiance_moyenne ?? "—") +
+            "</b></span>";
+          const pats = j.patterns || [];
+          p.innerHTML = pats.length
+            ? pats.map(render).join("")
+            : '<div class="spin">Pas de pattern dégagé.</div>';
+        } catch (e) {
+          p.innerHTML = '<div class="msg err">Erreur : ' + e + "</div>";
+        }
+      }
+
+      function render(pt) {
+        const couvert = pt.couvert !== false;
+        const ex = Array.isArray(pt.exemples)
+          ? pt.exemples.join(" · ")
+          : pt.exemples || "";
+        let h = '<div class="pat' + (couvert ? "" : " gap") + '">';
+        h +=
+          '<div class="top"><span class="theme">' +
+          esc(pt.theme || "—") +
+          "</span>";
+        if (pt.volume) h += '<span class="vol">' + pt.volume + "</span>";
+        h +=
+          '<span class="flag ' +
+          (couvert ? "ok" : "no") +
+          '">' +
+          (couvert ? "couvert" : "à compléter") +
+          "</span></div>";
+        if (ex) h += '<div class="ex">' + esc(ex) + "</div>";
+        if (!couvert && pt.suggestion) {
+          h += '<div class="sug">💡 ' + esc(pt.suggestion) + "</div>";
+          h +=
+            '<button class="use" onclick=\'prefill(' +
+            JSON.stringify(pt.theme || "") +
+            "," +
+            JSON.stringify(pt.suggestion || "") +
+            ")'>Pré-remplir l'ajout ↓</button>";
+        }
+        h += "</div>";
+        return h;
+      }
+      function esc(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+      }
+      function prefill(theme, sug) {
+        document.getElementById("ktitle").value = theme;
+        document.getElementById("ktext").value = sug;
+        document.getElementById("ktext").focus();
+        window.scrollTo(0, document.body.scrollHeight);
+      }
+
+      async function addK() {
+        const title = document.getElementById("ktitle").value.trim();
+        const text = document.getElementById("ktext").value.trim();
+        const m = document.getElementById("kmsg");
+        if (!title || !text) {
+          m.className = "msg err";
+          m.textContent = "Titre et contenu requis.";
+          return;
+        }
+        m.className = "msg";
+        m.textContent = "Ajout en cours (vectorisation)…";
+        try {
+          const r = await fetch("/api/admin/knowledge", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-admin-token": tok(),
+            },
+            body: JSON.stringify({ title, text }),
+          });
+          const j = await r.json();
+          if (j.error) {
+            m.className = "msg err";
+            m.textContent = j.error;
+          } else {
+            m.className = "msg ok";
+            m.textContent =
+              "✅ Fiche ajoutée. L'assistant peut désormais y répondre (" +
+              j.total_ajouts +
+              " fiche(s) ajoutée(s)).";
+            document.getElementById("ktitle").value = "";
+            document.getElementById("ktext").value = "";
+          }
+        } catch (e) {
+          m.className = "msg err";
+          m.textContent = "Erreur : " + e;
+        }
+      }
+    </script>
+  </body>
+</html>
